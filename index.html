@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scriptly — Audio & Video to Text on Telegram</title>
+<meta name="description" content="Scriptly is a Telegram bot that turns audio, video and links into accurate text, study notes, quizzes and translations.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23f5b800'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E🎙️%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3ee;--ink:#1c1c1a;--mut:#5b5b55;--line:#cfcdc4;--acc:#f5b800;--accd:#b07f00;--card:#fbfaf6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,system-ui,sans-serif}
+a{color:inherit}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.04em;color:var(--mut)}
+header{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:auto;padding:12px 24px;display:flex;align-items:center;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px 'Space Grotesk';text-decoration:none;white-space:nowrap}
+.logo i{width:36px;height:36px;border-radius:9px;background:var(--acc);display:grid;place-items:center;font-style:normal;font-size:20px}
+.logo b{color:var(--accd)}
+nav{display:flex;gap:22px;margin-left:auto;align-items:center;overflow-x:auto;scrollbar-width:none}
+nav a{font-size:14px;color:var(--mut);text-decoration:none;white-space:nowrap;padding:4px 0}
+nav a.on,nav a:hover{color:var(--ink)}
+nav a.open{color:var(--ink);font-weight:600;border-bottom:2px solid var(--acc)}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}
+.page{display:none}.page.on{display:block}
+.hd{padding:56px 0 40px;border-bottom:1px solid var(--ink)}
+.crumb{margin-bottom:28px}.crumb a{border-bottom:1px solid var(--ink);text-decoration:none}
+h1{font:700 clamp(40px,7vw,76px)/1.05 'Space Grotesk';margin:0 0 18px;letter-spacing:-.03em}
+h1 em{font-weight:500;font-style:italic}
+.lead{font-size:18px;color:var(--mut);max-width:640px;margin:0 0 16px}
+.sec{padding:48px 0 8px;max-width:900px}
+.sec h2{font:700 24px 'Space Grotesk';margin:40px 0 18px;padding-bottom:14px;border-bottom:1px solid var(--ink);display:flex;gap:12px;align-items:baseline}
+.sec h2 span{font:500 12px 'JetBrains Mono';color:var(--accd)}
+.sec h3{font:600 16px Inter;margin:22px 0 8px}
+.sec p,.sec li{color:#3b3b37;font-size:15.5px}
+.sec ul{padding-left:20px}.sec li::marker{color:var(--acc)}
+.btn{display:inline-block;padding:12px 22px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;border-radius:6px;margin:6px 10px 6px 0}
+.btn.y{background:var(--acc);color:var(--ink)}
+.hero{padding:72px 0 56px;border-bottom:1px solid var(--ink)}
+.hero h1{font-size:clamp(44px,8.5vw,104px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--line);margin:40px 0}
+.cell{padding:26px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cell h3{font:700 19px 'Space Grotesk';margin:0 0 8px}.cell p{margin:0;font-size:14.5px;color:var(--mut)}
+.steps{counter-reset:s;display:grid;gap:0;margin:32px 0;border-top:1px solid var(--ink)}
+.step{display:grid;grid-template-columns:56px 1fr;padding:22px 0;border-bottom:1px solid var(--line)}
+.step:before{counter-increment:s;content:counter(s);font:700 30px 'Space Grotesk';color:var(--accd)}
+.step b{display:block;font:700 18px 'Space Grotesk'}.step span{color:var(--mut)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:36px 0}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px}
+.plan.hot{border:2px solid var(--ink)}
+.plan h3{margin:0;font:700 20px 'Space Grotesk'}
+.price{font:700 38px 'Space Grotesk';margin:10px 0 2px}.price small{font:500 14px Inter;color:var(--mut)}
+.plan ul{padding-left:18px;margin:14px 0 0;font-size:14.5px;color:#3b3b37}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:20px 0}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{background:var(--ink);color:#fff;font-weight:600}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font:600 17px 'Space Grotesk';list-style:none}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";float:right;color:var(--accd);font-size:22px}
+details[open] summary:after{content:"–"}details p{margin:10px 0 0}
+.post{padding:26px 0;border-bottom:1px solid var(--line)}.post h3{font:700 22px 'Space Grotesk';margin:6px 0}
+.cta{margin:64px 0;padding:40px;background:var(--ink);color:var(--bg);border-radius:12px}
+.cta h2{font:700 32px 'Space Grotesk';margin:0 0 10px}.cta p{color:#c9c7bd;margin:0 0 18px}
+footer{border-top:1px solid var(--ink);margin-top:64px;padding:32px 0 48px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:var(--mut);font-size:14px;margin-right:18px;text-decoration:none}
+@media(max-width:640px){.bar{gap:12px;padding:10px 16px}.logo span{display:none}.wrap{padding:0 18px}.step{grid-template-columns:40px 1fr}th,td{padding:8px 6px;font-size:13px}.cta{padding:26px}}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ar{font-family:Cairo,Inter,sans-serif;text-align:right;line-height:1.9}
+.ar h1,.ar h2,.ar h3,.ar .btn,.ar summary,.ar .price,.ar .mono{font-family:Cairo,sans-serif;letter-spacing:0}
+.ar h1{font-size:clamp(32px,5.6vw,60px);line-height:1.3}
+.ar h1 em{font-style:normal;font-weight:800;color:var(--accd)}
+.ar .mono{font-size:13px}
+.ar .btn{margin:6px 0 6px 10px}
+.ar .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;padding:56px 0}
+.ar .sh{font:800 30px Cairo;margin:72px 0 10px}
+.ar .sp{color:var(--mut);max-width:720px;margin:0 0 8px}
+.ar .grid{border-left:0;border-right:1px solid var(--line)}
+.ar .cell{border-right:0;border-left:1px solid var(--line)}
+.ar summary:after{float:left}
+.ar th,.ar td{text-align:right}
+.ar .plans{margin:24px 0}
+.ar .plan ul{padding-right:18px;padding-left:0}
+.ar .note{font-size:12.5px;color:var(--mut);text-align:center;margin:12px 0 0}
+.ar .bad td:first-child{color:#8a3b2e}.ar .good td:last-child{color:#2c6b3a;font-weight:600}
+.tg{width:100%;max-width:400px;margin:auto;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#e6ebe0;box-shadow:0 24px 56px rgba(0,0,0,.16);direction:rtl;font-family:Cairo,sans-serif}
+.tgh{background:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e5e5e5}
+.tga{width:40px;height:40px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:20px}
+.tgh b{display:block;font-size:15px;line-height:1.3}.tgh small{color:#8a8a8a;font-size:12px}
+.tgb{height:540px;overflow:hidden;display:flex;flex-direction:column;padding:8px 0;background:linear-gradient(160deg,#dfe9d2,#e8e4cf)}
+.msg{max-width:88%;margin:4px 10px;padding:7px 11px;border-radius:14px;font-size:13.5px;line-height:1.65;box-shadow:0 1px 1px rgba(0,0,0,.08);animation:tgp .28s ease both;word-break:break-word;color:#1c1c1a}
+.msg.bot{align-self:flex-start;background:#fff;border-top-right-radius:4px}
+.msg.user{align-self:flex-end;background:#eaffd0;border-top-left-radius:4px}
+.msg time{display:block;font-size:10.5px;color:#8a9a8a;text-align:left;margin-top:2px}
+.msg .pre{background:#f3f3ee;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:12.5px;color:#333}
+.kb{align-self:flex-start;width:88%;margin:0 10px 4px;display:grid;grid-template-columns:1fr 1fr;gap:3px;animation:tgp .28s ease both}
+.kb i{font-style:normal;background:rgba(40,60,80,.55);color:#fff;border-radius:8px;padding:6px 4px;text-align:center;font-size:12.5px;transition:.2s}
+.kb i.tap{background:var(--acc);color:#1c1c1a;transform:scale(.95)}
+.typ span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#8a9a9a;animation:tgd 1s infinite}
+.typ span:nth-child(2){animation-delay:.15s}.typ span:nth-child(3){animation-delay:.3s}
+.wave{display:inline-flex;gap:2px;align-items:center;height:24px;vertical-align:middle}.wave u{width:3px;background:#3390ec;border-radius:2px;display:block}
+.doc{display:flex;gap:10px;align-items:center;margin-bottom:6px}.doc b{background:#e5484d;color:#fff;border-radius:8px;padding:10px 8px;font-size:12px}
+.tgi{background:#fff;padding:11px 14px;color:#9a9a9a;font-size:13px;border-top:1px solid #e5e5e5}
+@keyframes tgp{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes tgd{0%,60%,100%{opacity:.3}30%{opacity:1}}
+@media(max-width:900px){.ar .hero{grid-template-columns:1fr;gap:28px}}
+@media(prefers-reduced-motion:reduce){.msg,.kb,.typ span{animation:none}}
+.vc{display:flex;align-items:center;gap:10px;background:#fff;padding:9px 12px;border-top:1px solid #e5e5e5;direction:ltr}
+.vc button{width:34px;height:34px;border-radius:50%;border:0;background:var(--acc);color:#1c1c1a;font-size:14px;cursor:pointer;flex:none}
+.vc input{flex:1;accent-color:#b07f00;min-width:0}
+.vc span{font:12px 'JetBrains Mono',monospace;color:#5b5b55;min-width:76px;text-align:right}
+.ar .faqg{max-width:860px}
+.ar .tag{display:inline-block;background:var(--acc);color:var(--ink);font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;margin-left:8px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<a class="logo" href="#home"><i>🎙️</i><span>Scriptly</span></a>
+<nav id="nav">
+<a href="#home">🏠 الرئيسية</a><a href="#features">الميزات</a><a href="#pricing">الأسعار</a><a href="#security">الأمان</a><a href="#faq">الأسئلة الشائعة</a><a href="#blog">المدونة</a><a href="#terms">الشروط</a><a href="#privacy">الخصوصية</a>
+<a class="open" href="https://t.me/Nifd_bot" target="_blank" rel="noopener">افتح البوت ←</a>
+</nav></div></header>
+
+<main>
+<section class="page" id="home"><div class="wrap ar" dir="rtl" lang="ar">
+<div class="hero">
+<div>
+<h1>من تسجيل المحاضرة إلى <em>مذكرة جاهزة للمذاكرة.</em></h1>
+<p class="lead">Scriptly ليس مجرد بوت لتحويل الصوت إلى نص؛ هو مساعد متكامل للطالب. أرسل المحاضرة صوتًا أو فيديو أو رابطًا، فيصلك تفريغ دقيق، ثم تحوّله بضغطة واحدة إلى مذكرة PDF منظمة أو أسئلة أو ترجمة أو شرح مسموع.</p>
+<a class="btn y" href="https://t.me/Nifd_bot" target="_blank" rel="noopener">جرّب البوت على تيليجرام ←</a><a class="btn" href="#pricing">الأسعار</a>
+<p class="mono">تفريغة مجانية واحدة يوميًا · المذكرة والأسئلة والشرح مجانية للجميع</p>
+</div>
+<div>
+<div class="tg" id="tgm" role="group" aria-label="محاكاة توضيحية لمحادثة مع بوت Scriptly على تيليجرام: إرسال محاضرة، ثم استلام التفريغ والمذكرة PDF">
+<div class="tgh"><div class="tga">🎙️</div><div><b>Scriptly</b><small>bot</small></div></div>
+<div class="tgb" aria-hidden="true"></div>
+<div class="vc"><button type="button" id="vp" aria-label="تشغيل">▶</button><input id="vb" type="range" min="0" max="27" step="0.1" value="0" aria-label="شريط تقدم الفيديو"><span id="vt">0:00 / 0:27</span></div>
+</div>
+<p class="note">فيديو توضيحي لمسار الاستخدام؛ الأسماء والأرقام أمثلة.</p>
+</div>
+</div>
+
+<h2 class="sh">لماذا Scriptly؟</h2>
+<p class="sp">ساعات الاستماع لا ينبغي أن تضيع بين التسجيلات. حوّل وقت الاستماع إلى وقت للفهم والمراجعة.</p>
+<div class="grid">
+<div class="cell"><h3>وفّر وقتك وجهدك</h3><p>بدل كتابة المحاضرة أو إعادة الاستماع إليها كاملة، يتولى البوت التفريغ ويعرض لك النتيجة في المحادثة نفسها.</p></div>
+<div class="cell"><h3>تفريغ يحترم لهجة المحاضر</h3><p>تُحفظ اللهجة كما قيلت، وتُكتب المصطلحات الإنجليزية بحروفها اللاتينية، وتُعلَّم الكلمة غير الواضحة بدل تخمينها.</p></div>
+<div class="cell"><h3>راجع بسرعة</h3><p>الطوابع الزمنية [MM:SS] تدلّك على موضع كل فقرة في التسجيل، فتصل إلى المعلومة دون إعادة الاستماع من البداية.</p></div>
+<div class="cell"><h3>من النص إلى المذاكرة</h3><p>مذكرة PDF بعناوين وتعريفات وجداول، وبنك أسئلة، وترجمة، وشرح مسموع، كلها من داخل تيليجرام.</p></div>
+</div>
+
+<h2 class="sh">كيف يعمل Scriptly؟</h2>
+<p class="sp">أربع خطوات من إرسال الملف حتى استلام المذكرة.</p>
+<div class="steps">
+<div class="step"><div><b>أرسل المحاضرة</b><span>رسالة صوتية أو ملف صوتي أو فيديو أو رابط يوتيوب أو جوجل درايف، ويمكنك أيضًا إعادة توجيه تسجيل من محادثة أخرى.</span></div></div>
+<div class="step"><div><b>تابع التقدم</b><span>تظهر رسالة التنزيل ثم التحويل. وتُقسَّم التسجيلات الطويلة إلى أجزاء وتُجمَّع في نص واحد، وإن كان هناك طابور فترى ترتيبك فيه.</span></div></div>
+<div class="step"><div><b>استلم التفريغ</b><span>اقرأ النص في المحادثة أو حمّله ملف TXT كاملًا.</span></div></div>
+<div class="step"><div><b>ذاكر منه</b><span>اضغط «مذكرة» واكتب اسم المادة فيصلك ملف PDF منظم. ومنه تطلب الشرح المسموع أو بالفيديو.</span></div></div>
+</div>
+
+<h2 class="sh">خدمات Scriptly</h2>
+<p class="sp">كل خدمة منها مستقلة، وتُستخدم متى احتجتها.</p>
+<div class="grid">
+<div class="cell"><h3>تفريغ المحاضرات الصوتية</h3><p>أكثر من 90 لغة مع كشف تلقائي للغة، ونموذجان: الأدق للتسجيلات الصعبة والأسرع للتسجيلات القصيرة.</p></div>
+<div class="cell"><h3>تحويل الفيديو والروابط</h3><p>يستخرج البوت الصوت من الفيديو تلقائيًا، ويقبل روابط يوتيوب وجوجل درايف العامة.</p></div>
+<div class="cell"><h3>تنظيم النص أكاديميًا</h3><p>عناوين رئيسية وفرعية وتعريفات وتنبيهات امتحان، بالاعتماد على كلام المحاضر وحده دون إضافة معلومات من خارجه.</p></div>
+<div class="cell"><h3>ملفات PDF</h3><p>مذكرة بغلاف وفهرس وجداول، ومعادلات تُكتب بصيغة رياضية، وجاهزة للطباعة والمراجعة.</p></div>
+<div class="cell"><h3>الاختبارات والأسئلة</h3><p>أسئلة اختيار من متعدد ومقالية بصياغة امتحانية، والإجابة أسفل كل سؤال، ومن النص فقط.</p></div>
+<div class="cell"><h3>الترجمة</h3><p>ترجمة طبيعية وليست حرفية إلى 10 لغات مع بقاء المصطلحات التقنية كما هي.</p></div>
+<div class="cell"><h3>الشرح الصوتي والمرئي</h3><p>تُشرح المذكرة بصوت مصري كأن دكتورًا بجانبك، كرسالة صوتية أو كفيديو بشرائح، مرة واحدة لكل مذكرة.</p></div>
+</div>
+
+<h2 class="sh">لمن صُمم Scriptly؟</h2>
+<div class="grid">
+<div class="cell"><h3>طلاب الجامعات</h3><p>حوّل محاضراتك إلى مذكرات وأسئلة للمراجعة.</p></div>
+<div class="cell"><h3>طلاب الكليات النظرية</h3><p>تعريفات ونصوص وشروح تُنظَّم في عناوين مرقمة وصناديق تعريف.</p></div>
+<div class="cell"><h3>طلاب الكليات العملية</h3><p>المصطلحات العلمية والطبية الإنجليزية تبقى كما نُطقت، والمعادلات تُكتب بصيغة رياضية.</p></div>
+<div class="cell"><h3>الباحثون والمحاضرون</h3><p>فرّغ المقابلات والاجتماعات والدروس ودوّنها نصًا قابلًا للبحث والمراجعة.</p></div>
+</div>
+
+<h2 class="sh">الطريقة التقليدية أم Scriptly؟</h2>
+<table>
+<tr><th>الأمر</th><th>الطريقة التقليدية</th><th>مع Scriptly</th></tr>
+<tr class="bad good"><td>تدوين المحاضرة</td><td>كتابة يدوية أثناء الشرح وفقدان تفاصيل</td><td>تفريغ كامل من التسجيل</td></tr>
+<tr class="bad good"><td>الرجوع لمعلومة</td><td>إعادة الاستماع من البداية</td><td>بحث في النص وطوابع زمنية</td></tr>
+<tr class="bad good"><td>تجهيز المذكرة</td><td>ساعات من الترتيب والتنسيق</td><td>PDF منظم بضغطة واحدة</td></tr>
+<tr class="bad good"><td>اختبار النفس</td><td>البحث عن أسئلة جاهزة</td><td>أسئلة مستخرجة من محاضرتك نفسها</td></tr>
+</table>
+
+<h2 class="sh">الاشتراكات والأسعار</h2>
+<p class="sp">ابدأ مجانًا، وادفع فقط إن احتجت أكثر. الدفع بنجوم تليجرام أو فودافون كاش.</p>
+<div class="plans">
+<div class="plan"><h3>مجاني</h3><div class="price">0<small> جنيه</small></div><ul><li>تفريغة واحدة يوميًا</li><li>الصوت حتى 2 ساعات</li><li>الفيديو والروابط حتى 4 ساعات</li></ul></div>
+<div class="plan"><h3>Flash</h3><div class="price">80<small> جنيه / أسبوع</small></div><ul><li>2000 دقيقة لمدة 7 أيام</li><li>بدون دور انتظار</li></ul></div>
+<div class="plan"><h3>Pro</h3><div class="price">100<small> جنيه / شهر</small></div><ul><li>3000 دقيقة لمدة 30 يومًا</li><li>أولوية في الدور</li></ul></div>
+<div class="plan hot"><h3>Plus</h3><div class="price">250<small> جنيه / شهر</small></div><ul><li>تفريغات بلا حدود 30 يومًا</li><li>بدون دور انتظار</li></ul></div>
+</div>
+<p class="sp">وهناك حزم دقائق لمرة واحدة: 1200 دقيقة بـ 50 جنيهًا، و3500 دقيقة بـ 120 جنيهًا، صلاحيتها 90 يومًا. <a href="#pricing">كل التفاصيل ←</a></p>
+
+<h2 class="sh">ماذا تجد داخل المذكرة؟</h2>
+<p class="sp">المذكرة ليست نسخة من النص بتنسيق جديد؛ هي إعادة ترتيب لكلام المحاضر نفسه، دون إضافة معلومات من خارجه.</p>
+<div class="grid">
+<div class="cell"><h3>غلاف وفهرس</h3><p>يخرج الملف PDF بغلاف يحمل اسم المادة التي كتبتها، وفهرس للمحتويات بأرقام الصفحات، وترقيم وترويسة في كل صفحة.</p></div>
+<div class="cell"><h3>عناوين مستخرجة من كلام المحاضر</h3><p>عناوين رئيسية وفرعية بترتيب (أولًا، ثانيًا، ثالثًا)، والعناوين من ألفاظ المحاضر نفسه دون اختراع.</p></div>
+<div class="cell"><h3>صناديق التعريفات</h3><p>كل تعريف يُنقل كما قاله المحاضر داخل صندوق مستقل باسم المصطلح، فتجده بسرعة عند المراجعة.</p></div>
+<div class="cell"><h3>تنبيهات الامتحان</h3><p>إذا قال المحاضر إن نقطة تأتي في الامتحان أو أنها مهمة، تظهر في صندوق تنبيه خاص يميّزها عن بقية الشرح.</p></div>
+<div class="cell"><h3>جداول للمقارنات</h3><p>المقارنات والتصريفات والمفردات تُكتب جداول منسقة بدل فقرات متصلة.</p></div>
+<div class="cell"><h3>معادلات ومصطلحات</h3><p>المعادلات تُكتب بصيغة رياضية، والمصطلحات الإنجليزية تبقى بحروفها اللاتينية كما نطقها المحاضر.</p></div>
+</div>
+
+<h2 class="sh">يوم دراسي مع Scriptly</h2>
+<p class="sp">مثال يوضح كيف يدخل البوت في يومك.</p>
+<div class="steps">
+<div class="step"><div><b>أثناء المحاضرة</b><span>تسجّل المحاضرة على هاتفك كالمعتاد، وتركّز في الفهم بدل التدوين.</span></div></div>
+<div class="step"><div><b>بعد المحاضرة</b><span>ترسل التسجيل إلى البوت، وتتابع التقدم في المحادثة بينما تكمل يومك.</span></div></div>
+<div class="step"><div><b>في المساء</b><span>تفتح المذكرة PDF وتراجع منها، أو تطلب شرحًا مسموعًا لتسمعه وأنت في الطريق.</span></div></div>
+<div class="step"><div><b>قبل الاختبار</b><span>تطلب «اختبرني» فيصلك بنك أسئلة من محاضراتك أنت، وتختبر نفسك قبل الامتحان.</span></div></div>
+</div>
+
+<h2 class="sh">الخصوصية في سطور</h2>
+<div class="grid">
+<div class="cell"><h3>حذف الملفات</h3><p>تُحذف تسجيلاتك من خادمنا فور انتهاء المعالجة.</p></div>
+<div class="cell"><h3>بلا تدريب</h3><p>لا تُستخدم تسجيلاتك لتدريب أي نموذج.</p></div>
+<div class="cell"><h3>دفع آمن</h3><p>لا نتعامل مع بيانات البطاقات؛ الدفع بنجوم تليجرام أو فودافون كاش.</p></div>
+</div>
+<p class="sp"><a href="#security">صفحة الأمان ←</a> · <a href="#privacy">سياسة الخصوصية ←</a></p>
+
+<h2 class="sh">الأسئلة الشائعة</h2>
+<div style="max-width:860px">
+<details><summary>ما الملفات التي يقبلها البوت؟</summary><p>رسائل صوتية وملفات صوتية وفيديو وروابط يوتيوب أو جوجل درايف العامة. ملفات PDF وWord والملفات المضغوطة غير مدعومة.</p></details>
+<details><summary>ما حدود الحجم والمدة؟</summary><p>في المجاني: الصوت حتى 2 ساعات، والفيديو والروابط حتى 4 ساعات، والملف حتى 350 ميجا. وتزيد الحدود في الباقات المدفوعة (حتى 5 ساعات صوت و10 ساعات فيديو و800 ميجا).</p></details>
+<details><summary>هل تُحفظ تسجيلاتي؟</summary><p>يُحذف الملف من الخادم فور انتهاء المعالجة. وتُرسل التسجيلات مؤقتًا إلى خدمة معالجة بالذكاء الاصطناعي لإتمام التفريغ فقط، ولا تُستخدم في تدريب أي نموذج. وتُحفظ نسخة من النص والمذكرة في قناة تخزين خاصة لتعمل أزرار التحميل والمذكرة والترجمة. التفاصيل في <a href="#privacy">سياسة الخصوصية</a>.</p></details>
+<details><summary>كيف أشترك؟</summary><p>من زر «💎 الباقات» في البوت. بنجوم تليجرام يتفعّل الاشتراك فورًا، وبفودافون كاش تحوّل المبلغ وترسل لقطة الشاشة ليراجعها الأدمن ويفعّل الباقة.</p></details>
+<details><summary>فشل الرابط، ماذا أفعل؟</summary><p>تأكد أنه رابط عام من يوتيوب أو جوجل درايف ويفتح في المتصفح دون تسجيل دخول.</p></details>
+</div>
+
+<h2 class="sh">قصص استخدام حقيقية</h2>
+<p class="sp">أمثلة على كيف يستفيد الناس من البوت في حياتهم اليومية.</p>
+<div class="grid">
+<div class="cell"><h3>طالب طب في السنة الثالثة</h3><p>يسجل محاضرات التشريح التي تمتلئ بالمصطلحات الإنجليزية، فيجد المصطلحات مكتوبة كما نطقها الدكتور، ويحصل على مذكرة بجداول وتعريفات يراجعها قبل الامتحان العملي.</p></div>
+<div class="cell"><h3>طالبة حقوق</h3><p>تحوّل محاضرات القانون المدني إلى مذكرة بعناوين وتعريفات في صناديق مستقلة، وتستخدم «اختبرني» للتدرب على أسئلة تشبه الامتحان.</p></div>
+<div class="cell"><h3>طالب هندسة</h3><p>يفرّغ محاضرات الدوائر والفيزياء، فتظهر المعادلات بصيغة رياضية، ويستمع لشرح صوتي للمذكرة وهو في المواصلات.</p></div>
+<div class="cell"><h3>باحثة ماجستير</h3><p>تفرّغ مقابلاتها البحثية بدل كتابتها يدويًا، وتترجم ما كان منها بالإنجليزية إلى العربية، وتبحث في النص عن الاقتباسات.</p></div>
+<div class="cell"><h3>موظف في شركة</h3><p>يسجل اجتماعات الفريق ويحصل على نص قابل للبحث يشاركه مع زملائه، فلا يضيع قرار قيل في الاجتماع.</p></div>
+<div class="cell"><h3>صانع محتوى</h3><p>يفرّغ حلقات البودكاست والفيديوهات ليكتب منها مقالات وملخصات، ويترجمها لجمهور بلغة أخرى.</p></div>
+</div>
+
+<h2 class="sh">لماذا يثق الناس في النتائج؟</h2>
+<div class="grid">
+<div class="cell"><h3>لا اختراع للمعلومات</h3><p>المذكرة والأسئلة مبنية على كلام المحاضر وحده، ولا يضيف البوت معلومة من عنده.</p></div>
+<div class="cell"><h3>الأمانة عند عدم الوضوح</h3><p>الكلمة غير الواضحة تُعلَّم بدل تخمينها، فلا يتسلل خطأ إلى مذكرتك.</p></div>
+<div class="cell"><h3>احترام اللهجة</h3><p>اللهجة تبقى كما قيلت دون تحويلها إلى فصحى تغيّر روح الكلام.</p></div>
+<div class="cell"><h3>مصطلحات سليمة</h3><p>المصطلحات الأجنبية تُكتب بحروفها الأصلية في كل مرة، ولا تُترجم ولا تُحرَّف.</p></div>
+</div>
+
+<h2 class="sh">أرقام وحقائق سريعة</h2>
+<table>
+<tr><th>البند</th><th>التفاصيل</th></tr>
+<tr><td>اللغات المدعومة</td><td>أكثر من 90 لغة</td></tr>
+<tr><td>لغات الترجمة</td><td>10 لغات</td></tr>
+<tr><td>التفريغات المجانية</td><td>تفريغة واحدة يوميًا</td></tr>
+<tr><td>أقصى مدة صوت</td><td>حتى 5 ساعات</td></tr>
+<tr><td>أقصى مدة فيديو</td><td>حتى 10 ساعات</td></tr>
+<tr><td>أقصى حجم ملف</td><td>حتى 800 ميجا</td></tr>
+<tr><td>الدفع</td><td>نجوم تليجرام أو فودافون كاش</td></tr>
+</table>
+
+<div class="cta"><h2>ابدأ الآن بمحاضرتك الأولى</h2><p>أرسل تسجيلًا واحدًا وانظر كيف يتحول إلى مذكرة. التفريغة اليومية مجانًا.</p><a class="btn y" href="https://t.me/Nifd_bot" target="_blank" rel="noopener">افتح @Nifd_bot ←</a></div>
+</div></section>
+<section class="page" id="home-old"><div class="wrap">
+<div class="hero">
+<p class="mono">TELEGRAM BOT · @Nifd_bot</p>
+<h1>Voice in, <em>text out.</em></h1>
+<p class="lead">Send Scriptly a voice message, audio file, video or YouTube link. Get an accurate transcript back in your chat — then turn it into study notes, a quiz, or a translation.</p>
+<a class="btn y" href="https://t.me/Nifd_bot" target="_blank" rel="noopener">Start on Telegram →</a><a class="btn" href="#pricing">See pricing</a>
+</div>
+<div class="grid">
+<div class="cell"><h3>90+ languages</h3><p>Arabic dialects, English and mixed speech. The language is detected automatically.</p></div>
+<div class="cell"><h3>Up to 10 hours</h3><p>Long recordings are split, transcribed in order and joined into one text.</p></div>
+<div class="cell"><h3>PDF notes</h3><p>One tap turns a lecture transcript into organized, printable notes.</p></div>
+<div class="cell"><h3>Quiz &amp; translation</h3><p>Generate exam-style questions or translate into 10+ languages.</p></div>
+</div>
+<p class="mono">HOW IT WORKS</p>
+<div class="steps">
+<div class="step"><div><b>Send your file or link</b><span>Voice message, audio, video, YouTube or Google Drive link. You can also forward a recording from another chat.</span></div></div>
+<div class="step"><div><b>Watch the progress</b><span>The bot shows download and transcription progress, and your place in the queue.</span></div></div>
+<div class="step"><div><b>Get your transcript</b><span>Read it in the chat or download a TXT file, with optional timestamps.</span></div></div>
+<div class="step"><div><b>Study with it</b><span>Make notes, a question bank, a translation, or an audio/video explanation.</span></div></div>
+</div>
+<div class="cta"><h2>Try it free today</h2><p>1 free transcription every day. Notes, quizzes and explanations are free for everyone.</p><a class="btn y" href="https://t.me/Nifd_bot" target="_blank" rel="noopener">Open @Nifd_bot →</a></div>
+</div></section>
+
+<section class="page" id="features"><div class="wrap ar" dir="rtl" lang="ar">
+<div class="hd"><p class="mono crumb"><a href="#home">الرئيسية</a> / الميزات</p><h1>كل ما تحتاجه <em>في محادثة واحدة</em></h1><p class="lead">من التسجيل الخام إلى مادة جاهزة للمذاكرة دون مغادرة تيليجرام. هذه كل إمكانيات Scriptly كما يقدمها البوت اليوم.</p></div>
+<div class="sec">
+<h2><span>01</span>التفريغ</h2>
+<div class="grid">
+<div class="cell"><h3>الصوت والفيديو والروابط</h3><p>رسائل صوتية وملفات صوتية (mp3 وm4a وwav وogg وغيرها) وفيديو وروابط يوتيوب وجوجل درايف العامة. ويمكنك إعادة توجيه تسجيل من محادثة أخرى مباشرة.</p></div>
+<div class="cell"><h3>أكثر من 90 لغة</h3><p>يكشف البوت اللغة واللهجة تلقائيًا، ولا تحتاج إلى أي إعداد قبل الإرسال.</p></div>
+<div class="cell"><h3>يحترم لهجة المتحدث</h3><p>اللهجات المصرية والخليجية والشامية وغيرها تُكتب كما قيلت دون تحويلها إلى الفصحى.</p></div>
+<div class="cell"><h3>خلط العربية والإنجليزية</h3><p>الكلمة التي نطقها المتحدث بالإنجليزية تُكتب بحروف لاتينية في كل مرة تظهر فيها، لا بحروف عربية منقولة صوتيًا.</p></div>
+<div class="cell"><h3>الأمانة في النقل</h3><p>الكلمة غير الواضحة تُعلَّم بـ [غير واضح] بدل تخمينها، فلا يدخل نصك معلومة خاطئة.</p></div>
+<div class="cell"><h3>كشف الصمت</h3><p>إذا لم يكن في الملف كلام مفهوم، يخبرك البوت بذلك بدل أن يكتب نصًا من عنده.</p></div>
+<div class="cell"><h3>نموذجان للتفريغ</h3><p>«الأدق» للتسجيلات الصعبة (لهجة قوية، مصطلحات، جودة ضعيفة)، و«الأسرع» للتسجيلات القصيرة الواضحة. تختار من إعدادات التفريغ ويبقى اختيارك ثابتًا.</p></div>
+<div class="cell"><h3>طوابع زمنية اختيارية</h3><p>علامات مثل [02:15] قبل كل فقرة تدلّك على موضعها في التسجيل الأصلي. تُفعّلها أو توقفها متى شئت.</p></div>
+<div class="cell"><h3>تسجيلات طويلة</h3><p>يقسّم البوت التسجيل إلى أجزاء (نحو 25 دقيقة لكل جزء) ويحوّلها ثم يجمعها في نص واحد، مع رسالة تقدم تتحول أيقوناتها من ♻️ إلى ✅.</p></div>
+<div class="cell"><h3>ملف TXT</h3><p>تصلك نتيجة في المحادثة وملف TXT كامل بتاريخ الإنشاء، تحمّله بزر «📥 تحميل» وتحتفظ به.</p></div>
+</div>
+
+<h2><span>02</span>أدوات المذاكرة</h2>
+<div class="grid">
+<div class="cell"><h3>المذكرة PDF</h3><p>تكتب اسم المادة فيصلك ملف بغلاف وفهرس وعناوين وتعريفات وجداول وتنبيهات امتحان، مبني على كلام المحاضر وحده.</p></div>
+<div class="cell"><h3>اختبرني</h3><p>بنك أسئلة بصياغة امتحانية: اختيار من متعدد (أربعة اختيارات) وأسئلة مقالية مفصلة، والإجابة أسفل كل سؤال. وتُوضع علامة ⭐ على السؤال الذي أشار المحاضر إلى أهميته.</p></div>
+<div class="cell"><h3>الترجمة</h3><p>ترجمة طبيعية إلى الإنجليزية والعربية والفرنسية والألمانية والإسبانية والإيطالية والتركية والروسية والصينية واليابانية، مع بقاء الطوابع الزمنية والمصطلحات التقنية.</p></div>
+<div class="cell"><h3>مذكرة وأسئلة من النص المترجم</h3><p>تحت ملف الترجمة زرا «مذكرة» و«اختبرني»، فتحصل على الناتج بلغة الترجمة نفسها.</p></div>
+<div class="cell"><h3>الشرح الصوتي</h3><p>يشرح البوت المذكرة بصوت مصري كأن دكتورًا يجلس بجانبك، وليس مجرد قراءة للنص، ويصلك كرسالة صوتية.</p></div>
+<div class="cell"><h3>الشرح بالفيديو</h3><p>فيديو يعرض عناوين المذكرة وعناصرها على الشاشة عنصرًا بعد عنصر مع شرح مسموع.</p></div>
+</div>
+<p>المذكرة والأسئلة والشرح مجانية للجميع ولا تُحسب من تفريغاتك. ويمكن عمل شرح واحد (صوتي أو فيديو) لكل مذكرة.</p>
+
+<h2><span>03</span>الاستخدام اليومي</h2>
+<div class="grid">
+<div class="cell"><h3>طابور عادل</h3><p>طلب واحد لكل مستخدم في اللحظة، وترى ترتيبك وتستطيع إلغاء دورك. لمشتركي Pro أولوية، ولمشتركي Flash وPlus دخول دون انتظار.</p></div>
+<div class="cell"><h3>واجهة بالعربية والإنجليزية</h3><p>تغيّر لغة البوت من زر «🌐 Language / اللغة».</p></div>
+<div class="cell"><h3>رصيدك أمامك</h3><p>زر «💰 رصيدي» يعرض باقتك ورصيدك وتاريخ الانتهاء، وتصلك تنبيهات قبل انتهاء الباقة أو قرب نفاد الرصيد.</p></div>
+<div class="cell"><h3>دفع مرن</h3><p>نجوم تليجرام بتفعيل فوري، أو فودافون كاش بمراجعة من الأدمن.</p></div>
+<div class="cell"><h3>الدعم والاقتراحات</h3><p>زر «💡 اضافة اقتراح» يفتح محادثة مباشرة مع الأدمن، وقناة التحديثات تعلن أي توقف أو صيانة.</p></div>
+</div>
+</div>
+<div class="sec">
+<h2><span>04</span>تفاصيل أعمق عن التفريغ</h2>
+<h3>كيف يتعامل البوت مع الصوت الصعب؟</h3>
+<p>التسجيلات في الواقع ليست دائمًا نظيفة؛ فيها ضوضاء قاعة، وصدى، وكلام متداخل، وميكروفون بعيد. لذلك يمرّر البوت الصوت على مرحلة تنقية أولية تخفف الترددات المنخفضة المزعجة، ثم يرسله للنموذج. وإذا كان التسجيل ضعيفًا جدًا فاختر النموذج «الأدق» من إعدادات التفريغ، فهو أقدر على فهم اللهجات القوية والكلمات المتقطعة.</p>
+<p>وفي الحالات التي لا تُسمع فيها الكلمة بوضوح، يكتب البوت [غير واضح] بدل أن يخترع كلمة قد تغيّر المعنى. وهذا مهم خصوصًا في المواد العلمية والقانونية، حيث يغيّر حرف واحد الحكم أو المصطلح كله.</p>
+<h3>التعامل مع المصطلحات الإنجليزية</h3>
+<p>كثير من المحاضرين يخلطون العربية بالإنجليزية في الجملة الواحدة، خصوصًا في الطب والهندسة والحاسب. يكتب البوت كل كلمة نُطقت بالإنجليزية بحروفها اللاتينية في كل مرة تظهر فيها، مثل الـ fever والـ velocity والـ coordinates، دون ترجمتها أو كتابتها بحروف عربية منقولة صوتيًا. هذا يجعل المذكرة قريبة جدًا من كتابك الدراسي الأصلي، ويسهّل عليك البحث عن المصطلح لاحقًا.</p>
+<h3>التسجيلات الطويلة</h3>
+<p>محاضرة مدتها ساعتان أو ثلاث لا تمثل مشكلة. يقسم البوت الملف إلى أجزاء بطول نحو 25 دقيقة، ويحوّل كل جزء على حدة، ثم يجمع النص كله بالترتيب الصحيح كأنه تسجيل واحد. وتتابع التقدم برسالة بأيقونات تتحول من ♻️ إلى ✅ كلما انتهى جزء. وتُضبط الطوابع الزمنية تلقائيًا لتبدأ من لحظة بداية التسجيل الأصلي لا من بداية كل جزء.</p>
+
+<h2><span>05</span>تفاصيل أعمق عن المذكرة</h2>
+<h3>من أين يأتي محتوى المذكرة؟</h3>
+<p>كل ما في المذكرة مصدره كلام المحاضر نفسه. لا يضيف البوت معلومة من عنده ولا يكمل نقصًا بمعرفته الخاصة، لأن الهدف أن تذاكر ما قيل في محاضرتك أنت، لا ما قيل في مكان آخر. وإذا لم يذكر المحاضر مثالًا لا يخترع البوت مثالًا.</p>
+<h3>كيف تُرتَّب العناوين؟</h3>
+<p>تُستخرج العناوين الرئيسية من انتقال المحاضر من موضوع إلى آخر، وتُرتَّب العناوين الفرعية بصيغة (أولًا، ثانيًا، ثالثًا) عندما يكون المحتوى قابلًا للتقسيم، مثل الشروط والأنواع والآثار والخصائص. وإذا انتقل المحاضر إلى موضوع جديد تمامًا يفتح البوت عنوانًا رئيسيًا جديدًا بدل أن يدسّه تحت عنوان سابق لا علاقة له به.</p>
+<h3>التعريفات وتنبيهات الامتحان</h3>
+<p>أي تعريف يذكره المحاضر يُنقل كما قيل حرفيًا داخل صندوق ذهبي باسم المصطلح، فتجده بسرعة وقت المراجعة. وإذا قال المحاضر عن نقطة إنها مهمة تظهر في صندوق تنبيه أزرق، وإذا ربطها صراحة بالامتحان تظهر في صندوق خاص بتنبيه سؤال الامتحان. ولا يخترع البوت أهمية لم يذكرها المحاضر.</p>
+<h3>الجداول والمعادلات</h3>
+<p>المقارنات والتصريفات والمفردات تُكتب جداول منسقة بدل فقرات طويلة يصعب مقارنتها. أما المعادلات فتُكتب بصيغة رياضية واضحة بدل أن تُكتب بالكلام، فتقرؤها كما في الكتاب.</p>
+
+<h2><span>06</span>تفاصيل أعمق عن اختبرني</h2>
+<h3>نوعان من الأسئلة</h3>
+<p>تحصل على أسئلة اختيار من متعدد بأربعة اختيارات قصيرة ومتوازنة، وأسئلة مقالية بإجابات مفصلة. وتُصاغ الأسئلة بأسلوب امتحاني حقيقي يناسب تخصصك، فسؤال القانون يختلف في صياغته عن سؤال الطب أو الهندسة.</p>
+<h3>الأسئلة من محاضرتك فقط</h3>
+<p>كل سؤال وإجابة مبنيان على النص الذي أرسلته، دون معلومات من خارجه. ولذلك يمكنك الاعتماد على الإجابات في المراجعة بثقة أكبر، لأنها ما قاله محاضرك فعلًا.</p>
+<h3>علامة النجمة ⭐</h3>
+<p>إذا قال المحاضر عن نقطة إنها سؤال امتحان أو أنها مهمة جدًا، توضع نجمة بجانب السؤال المتعلق بها، فتعرف أي الأسئلة أولى بالمراجعة.</p>
+
+<h2><span>07</span>تفاصيل أعمق عن الترجمة والشرح</h2>
+<h3>ترجمة طبيعية</h3>
+<p>لا يترجم البوت كلمة بكلمة، بل يعيد صياغة المعنى بأسلوب طبيعي كأن متحدثًا أصليًا كتبه. وتبقى الطوابع الزمنية في أماكنها، وتبقى المصطلحات التقنية بلغتها الأصلية ما لم يكن لها مقابل شائع ومفهوم. وتُكتب أسماء الأشخاص بنطقها لا بمعناها، فيبقى اسم Anna هو «آنا» لا «أنا».</p>
+<h3>شرح صوتي وفيديو</h3>
+<p>الشرح الصوتي ليس قراءة للمذكرة، بل شرح كأن دكتورًا يجلس بجانبك: يبسّط الفكرة، ويوضح السبب، ويفرّق بينها وبين ما يشبهها، ثم يطبّقها. والشرح بالفيديو يعرض عناصر المذكرة على الشاشة عنصرًا بعد عنصر مع الصوت نفسه، فتتابع بعينك وأذنك معًا.</p>
+
+<h2><span>08</span>أسئلة سريعة عن الميزات</h2>
+<details><summary>هل أحتاج إلى تثبيت برنامج؟</summary><p>لا، كل شيء يعمل داخل تيليجرام.</p></details>
+<details><summary>هل أستطيع استخدام البوت من الهاتف والكمبيوتر؟</summary><p>نعم، على أي جهاز يعمل عليه تيليجرام.</p></details>
+<details><summary>هل المذكرة مجانية؟</summary><p>نعم، المذكرة والأسئلة والترجمة والشرح لا تُحتسب من تفريغاتك.</p></details>
+<details><summary>هل يعمل البوت بالإنجليزية فقط؟</summary><p>لا، يدعم أكثر من 90 لغة مع كشف تلقائي.</p></details>
+</div>
+<p><a class="btn y" href="https://t.me/Nifd_bot" target="_blank" rel="noopener">جرّب البوت على تيليجرام ←</a></p>
+</div></section>
+<section class="page" id="features-en"><div class="wrap">
+<div class="hd"><p class="mono crumb"><a href="#home">HOME</a> / FEATURES</p><h1>Everything you need, <em>in one chat</em></h1><p class="lead">From raw recording to ready-to-study material without leaving Telegram.</p></div>
+<div class="grid">
+<div class="cell"><h3>Audio, video &amp; links</h3><p>Voice messages, audio files (mp3, m4a, wav, ogg…), videos, YouTube and Google Drive links.</p></div>
+<div class="cell"><h3>Accurate &amp; dialect-aware</h3><p>Keeps the speaker's dialect and writes foreign terms in their original script. Unclear words are marked instead of guessed.</p></div>
+<div class="cell"><h3>Two models</h3><p>Choose the most accurate model for hard audio, or the fastest for short clear clips.</p></div>
+<div class="cell"><h3>Timestamps</h3><p>Optional [MM:SS] marks before each paragraph so you can jump back to the exact moment.</p></div>
+<div class="cell"><h3>Study notes (PDF)</h3><p>Headings, definitions, tables and exam warnings, organized from the lecturer's own words.</p></div>
+<div class="cell"><h3>Quiz me</h3><p>Multiple-choice and essay questions built only from your recording, with answers under each question.</p></div>
+<div class="cell"><h3>Translation</h3><p>Natural translation (not word-for-word) into English, Arabic, French, German, Spanish, Italian, Turkish, Russian, Chinese and Japanese.</p></div>
+<div class="cell"><h3>Audio &amp; video explanation</h3><p>Your notes explained in a friendly spoken voice, as a voice message or a video with on-screen slides.</p></div>
+<div class="cell"><h3>Fair queue</h3><p>One request per user at a time. Paid plans get priority or skip the line.</p></div>
+</div>
+<p><a class="btn y" href="https://t.me/Nifd_bot" target="_blank" rel="noopener">Try it on Telegram →</a></p>
+</div></section>
+
+<section class="page" id="pricing"><div class="wrap ar" dir="rtl" lang="ar">
+<div class="hd"><p class="mono crumb"><a href="#home">الرئيسية</a> / الأسعار</p><h1>أسعار <em>واضحة وبسيطة</em></h1><p class="lead">ابدأ مجانًا، وادفع فقط إن احتجت أكثر. الأسعار بالجنيه المصري أو بنجوم تليجرام.</p></div>
+<div class="plans">
+<div class="plan"><h3>مجاني</h3><div class="price">0<small> جنيه</small></div><ul><li>تفريغة واحدة يوميًا</li><li>الصوت حتى 2 ساعات</li><li>الفيديو والروابط حتى 4 ساعات</li><li>الملف حتى 350 ميجا</li></ul></div>
+<div class="plan"><h3>Flash</h3><div class="price">80<small> جنيه / أسبوع</small></div><ul><li>2000 دقيقة لمدة 7 أيام</li><li>بدون دور انتظار</li><li>الصوت حتى 4 ساعات</li><li>الفيديو والروابط حتى 6 ساعات</li><li>الملف حتى 600 ميجا</li></ul></div>
+<div class="plan"><h3>Pro</h3><div class="price">100<small> جنيه / شهر</small></div><ul><li>3000 دقيقة لمدة 30 يومًا</li><li>أولوية في الدور</li><li>الصوت حتى 5 ساعات</li><li>الفيديو والروابط حتى 8 ساعات</li><li>الملف حتى 600 ميجا</li></ul></div>
+<div class="plan hot"><h3>Plus</h3><div class="price">250<small> جنيه / شهر</small></div><ul><li>تفريغات بلا حدود 30 يومًا</li><li>بدون دور انتظار</li><li>الصوت حتى 5 ساعات</li><li>الفيديو والروابط حتى 10 ساعات</li><li>الملف حتى 800 ميجا</li></ul></div>
+</div>
+<div class="sec" style="padding-top:0">
+<h2><span>+</span>حزم الدقائق (شراء لمرة واحدة)</h2>
+<table><tr><th>الحزمة</th><th>السعر</th><th>الصلاحية</th><th>الصوت</th><th>الفيديو والروابط</th><th>حجم الملف</th></tr>
+<tr><td>1200 دقيقة</td><td>50 جنيه</td><td>90 يومًا</td><td>4 ساعات</td><td>6 ساعات</td><td>450 ميجا</td></tr>
+<tr><td>3500 دقيقة</td><td>120 جنيه</td><td>90 يومًا</td><td>5 ساعات</td><td>8 ساعات</td><td>600 ميجا</td></tr></table>
+<p>تُخصم مدة التسجيل من الرصيد مقرّبة إلى أعلى دقيقة. لا تتجدد الحزمة تلقائيًا ولا تغيّر باقتك الحالية.</p>
+<h2><span>≈</span>الدفع بنجوم تليجرام</h2>
+<table><tr><th>الباقة</th><th>النجوم</th></tr><tr><td>Flash</td><td>540 ⭐</td></tr><tr><td>Pro</td><td>615 ⭐</td></tr><tr><td>Plus</td><td>770 ⭐</td></tr><tr><td>حزمة 1200 دقيقة</td><td>385 ⭐</td></tr><tr><td>حزمة 3500 دقيقة</td><td>700 ⭐</td></tr></table>
+<h2><span>؟</span>ماذا لو كانت لدي باقة وحزمة معًا؟</h2>
+<p>تعمل الباقة النشطة أولًا، وينتظر رصيد الحزمة حتى تنتهي الباقة أو ينفد رصيدها، ثم يُخصم منه. وإذا جدّدت Pro أو اشتريت حزمة جديدة قبل انتهاء رصيدك، يُضاف المتبقي إلى الجديد.</p>
+<h2><span>🎁</span>مجاني للجميع</h2>
+<p>المذكرة وبنك الأسئلة والترجمة والشرح الصوتي وبالفيديو لا تُحتسب من تفريغاتك ولا تحتاج اشتراكًا.</p>
+<h2><span>$</span>كيف أشترك؟</h2>
+<ul><li><strong>نجوم تليجرام:</strong> اختر الباقة من زر «💎 الباقات» وادفع داخل تيليجرام، فيتفعّل اشتراكك تلقائيًا فور الدفع.</li><li><strong>فودافون كاش (مصر):</strong> حوّل المبلغ ثم اضغط «✅ حوّلت» وأرسل لقطة شاشة التحويل، فيراجعها الأدمن ويفعّل الباقة ويصلك إشعار.</li></ul>
+<h2><span>⏰</span>التنبيهات</h2>
+<p>يرسل لك البوت تنبيهًا قبل انتهاء الباقة أو صلاحية الحزمة، وعند قرب نفاد الرصيد، وعند انتهائها، وتجد حالتك دائمًا في «💰 رصيدي».</p>
+</div>
+<div class="sec">
+<h2><span>09</span>أي باقة تناسبك؟</h2>
+<h3>إذا كنت تفرّغ تسجيلًا واحدًا يوميًا</h3>
+<p>الباقة المجانية تكفيك تمامًا. لديك تفريغة واحدة يوميًا، وتُجدَّد 12 منتصف الليل بتوقيت القاهرة، والمذكرة والأسئلة والشرح كلها مجانية فوق ذلك.</p>
+<h3>إذا كان عندك أسبوع امتحانات مكثف</h3>
+<p>باقة Flash مناسبة جدًا: 2000 دقيقة لمدة 7 أيام، وبدون دور انتظار، وحدود أكبر للمدة والحجم. تدفع مرة واحدة وتنتهي بعد أسبوع دون تجديد تلقائي.</p>
+<h3>إذا كنت تذاكر طوال الشهر</h3>
+<p>Pro يعطيك 3000 دقيقة لمدة 30 يومًا مع أولوية في الدور. وهي كافية لعشرات المحاضرات الطويلة. وإذا جدّدت قبل أن ينتهي رصيدك يُضاف المتبقي إلى الجديد ولا يضيع.</p>
+<h3>إذا كنت تفرّغ بكثرة وبلا حساب</h3>
+<p>Plus تفريغات بلا حدود لمدة 30 يومًا ودون أي دور انتظار. مناسبة للمحاضرين والباحثين والطلاب الذين يسجّلون كل محاضراتهم.</p>
+<h3>إذا كنت تفضل رصيدًا تستخدمه متى شئت</h3>
+<p>حزم الدقائق تُشترى مرة واحدة وتبقى صالحة 90 يومًا، فلا تضغطك بمدة شهرية. ويمكن شراؤها مع أي باقة أخرى.</p>
+
+<h2><span>10</span>كيف تُحسب الدقائق؟</h2>
+<p>تُخصم مدة التسجيل من الرصيد مقرّبة إلى أعلى دقيقة. فتسجيل مدته 47 دقيقة و12 ثانية يخصم 48 دقيقة. وفي باقات الدقائق وPro تُعرض لك دائمًا الدقائق المتبقية في زر «💰 رصيدي». وإذا كان رصيدك لا يكفي لتسجيل بعينه، يخبرك البوت قبل البدء بدل أن يبدأ ثم يتوقف في المنتصف.</p>
+
+<h2><span>11</span>أسئلة عن الدفع</h2>
+<details><summary>ما الفرق بين الدفع بالنجوم وفودافون كاش؟</summary><p>النجوم تُفعّل الاشتراك فورًا وتلقائيًا. فودافون كاش يحتاج إلى مراجعة الأدمن للقطة التحويل قبل التفعيل.</p></details>
+<details><summary>ماذا أفعل إذا تأخر التفعيل؟</summary><p>تأكد أنك أرسلت لقطة شاشة واضحة، وإذا تأخر فتواصل مع الدعم من زر 📞 في قائمة /info.</p></details>
+<details><summary>هل يتجدد الاشتراك تلقائيًا؟</summary><p>لا، لا يُخصم منك شيء دون أن تطلبه بنفسك.</p></details>
+<details><summary>ماذا لو انتهت باقتي في منتصف العمل؟</summary><p>يستمر البوت على الباقة أو الحزمة التالية إن وُجدت، وإلا تعود إلى المجاني. وتصلك رسالة تخبرك بما حدث.</p></details>
+<details><summary>هل تصلني تنبيهات قبل الانتهاء؟</summary><p>نعم، قبل انتهاء الباقة بأيام، وعند قرب نفاد الرصيد.</p></details>
+</div>
+<p><a class="btn y" href="https://t.me/Nifd_bot" target="_blank" rel="noopener">افتح البوت واشترك ←</a></p>
+</div></section>
+<section class="page" id="pricing-en"><div class="wrap">
+<div class="hd"><p class="mono crumb"><a href="#home">HOME</a> / PRICING</p><h1>Simple <em>pricing</em></h1><p class="lead">Start free. Pay only if you need more. Prices in Egyptian pounds (EGP) or Telegram Stars.</p></div>
+<div class="plans">
+<div class="plan"><h3>Free</h3><div class="price">0<small> EGP</small></div><ul><li>1 transcription per day</li><li>Audio up to 2 hours</li><li>Video &amp; links up to 4 hours</li><li>Files up to 350 MB</li></ul></div>
+<div class="plan"><h3>Flash</h3><div class="price">80<small> EGP / week</small></div><ul><li>2,000 minutes for 7 days</li><li>No queue</li><li>Video &amp; links up to 6 hours</li><li>Files up to 600 MB</li></ul></div>
+<div class="plan"><h3>Pro</h3><div class="price">100<small> EGP / month</small></div><ul><li>3,000 minutes for 30 days</li><li>Queue priority</li><li>Video &amp; links up to 8 hours</li><li>Files up to 600 MB</li></ul></div>
+<div class="plan hot"><h3>Plus</h3><div class="price">250<small> EGP / month</small></div><ul><li>Unlimited for 30 days</li><li>No queue</li><li>Video &amp; links up to 10 hours</li><li>Files up to 800 MB</li></ul></div>
+</div>
+<div class="sec" style="padding-top:0"><h2><span>+</span>One-time minute bundles</h2>
+<table><tr><th>Bundle</th><th>Price</th><th>Valid</th></tr>
+<tr><td>1,200 minutes</td><td>50 EGP</td><td>90 days</td></tr>
+<tr><td>3,500 minutes</td><td>120 EGP</td><td>90 days</td></tr></table>
+<p>Recording length is deducted from the balance, rounded up to the minute. A bundle can be bought together with any plan: the active plan is used first, then the bundle.</p>
+<h2><span>≈</span>Telegram Stars</h2>
+<table><tr><th>Plan</th><th>Stars</th></tr><tr><td>Flash</td><td>540 ⭐</td></tr><tr><td>Pro</td><td>615 ⭐</td></tr><tr><td>Plus</td><td>770 ⭐</td></tr><tr><td>1,200-minute bundle</td><td>385 ⭐</td></tr><tr><td>3,500-minute bundle</td><td>700 ⭐</td></tr></table>
+<h2><span>?</span>Free for everyone</h2>
+<p>Notes, question banks, translation and audio/video explanations never count against your transcriptions and need no subscription.</p>
+<h2><span>$</span>How to subscribe</h2>
+<ul><li><strong>Telegram Stars:</strong> pay inside the bot, the plan activates instantly.</li><li><strong>Vodafone Cash (Egypt):</strong> transfer, tap "I transferred", send a screenshot. An admin reviews and activates it.</li></ul>
+<p>Open the bot and tap <strong>💎 Plans</strong> to buy.</p></div>
+</div></section>
+
+<section class="page" id="security"><div class="wrap ar" dir="rtl" lang="ar">
+<div class="hd"><p class="mono crumb"><a href="#home">الرئيسية</a> / الأمان</p><h1>مصمم <em>لحماية تسجيلاتك</em></h1><p class="lead">ماذا يحدث لملفاتك، وما الذي نفعله لإبقائها آمنة.</p></div>
+<div class="sec">
+<h2><span>01</span>الملفات مؤقتة</h2><p>يُحمَّل الصوت والفيديو والصورة على الخادم أثناء المعالجة فقط، ويُحذف فور انتهائها، حتى لو حدث خطأ في منتصف العملية. تُقسَّم التسجيلات الطويلة إلى أجزاء صغيرة ويُحذف كل جزء بعد معالجته.</p>
+<h2><span>02</span>معالجة بالذكاء الاصطناعي</h2><p>لإجراء التفريغ أو التحليل يُرسل المحتوى إلى خدمة معالجة بالذكاء الاصطناعي خارجية، وتتلقاه لمدة الطلب فقط. لا نستخدم تسجيلاتك لتدريب أي نموذج.</p>
+<h2><span>03</span>المدفوعات</h2><p>لا نرى ولا نخزّن بيانات البطاقات. تُعالَج مدفوعات نجوم تليجرام عبر تيليجرام نفسه، ونتحقق من الباقة والمبلغ قبل التفعيل. وفي فودافون كاش نحتفظ برقم العملية للمراجعة ونرفض الرقم المكرر، وتُزال صورة الإثبات بعد قرار الأدمن.</p>
+<h2><span>04</span>التحكم في الوصول</h2><p>يرى الأدمن معلومات عامة عن الحساب (الاسم واسم المستخدم وإحصائيات الاستخدام وحالة الاشتراك) لأغراض الدعم، دون عرض محتوى تسجيلاتك. وأدوات الإدارة محصورة في عدد قليل من الحسابات.</p>
+<h2><span>05</span>التخزين الخاص للنتائج</h2><p>تُحفظ نسخة من ملف TXT ومن المذكرة في قناة تخزين خاصة، لتعمل أزرار التحميل والمذكرة والترجمة والشرح. القناة غير متاحة للمستخدمين.</p>
+<h2><span>06</span>الحماية من إساءة الاستخدام</h2><p>حد لتفريغات الحساب المجاني، وطلب واحد لكل مستخدم في اللحظة، وطابور عادل، وإمكانية حظر الحسابات المخالفة، لحماية الخدمة للجميع.</p>
+<h2><span>07</span>الإبلاغ عن مشكلة</h2><p>إذا وجدت ثغرة أو مشكلة خصوصية فراسلنا على <a href="mailto:kekobeso12@gmail.com">kekobeso12@gmail.com</a>.</p>
+<h2><span>08</span>ما الذي تفعله أنت؟</h2><ul><li>لا ترسل محتوى لا تملك حق معالجته.</li><li>احتفظ بنسخة من الملفات المهمة، فرسائل البوت تبقى في محادثتك حتى تحذفها.</li><li>لا تشارك ملف النتيجة مع من لا ترغب في اطلاعه عليه.</li></ul>
+<h2><span>09</span>رحلة ملفك خطوة بخطوة</h2>
+<p>عندما ترسل تسجيلًا، يُنزَّل أولًا إلى مساحة مؤقتة على الخادم. ثم يُقطَّع إلى أجزاء إذا كان طويلًا، ويُرسل كل جزء إلى خدمة المعالجة بالذكاء الاصطناعي لتحويله إلى نص. وبمجرد أن ينتهي كل جزء يُحذف من الخادم، وعند انتهاء التسجيل كله يُحذف الملف الأصلي أيضًا، حتى لو حدث خطأ في الطريق.</p>
+<p>بعد ذلك يصلك النص في المحادثة، وتُحفظ نسخة TXT منه في قناة تخزين خاصة. هذه النسخة هي ما يمكّن أزرار التحميل والمذكرة والأسئلة والترجمة من العمل دون أن تعيد إرسال التسجيل.</p>
+<h2><span>10</span>ما الذي نجمعه وما الذي لا نجمعه؟</h2>
+<h3>ما نجمعه</h3>
+<ul><li>معرّف تيليجرام والاسم واسم المستخدم لتشغيل الحساب.</li><li>إعداداتك مثل النموذج والطوابع الزمنية واللغة.</li><li>إحصائيات عامة مثل عدد العمليات ومجموع الدقائق.</li><li>حالة الاشتراك ورصيدك وتاريخ انتهائه.</li></ul>
+<h3>ما لا نجمعه</h3>
+<ul><li>لا نخزّن أرقام البطاقات أو أي بيانات مصرفية.</li><li>لا نبيع بياناتك لأي طرف.</li><li>لا نستخدم تسجيلاتك لتدريب نماذج الذكاء الاصطناعي.</li><li>لا نطلع على أرقام هاتفك أو جهات اتصالك.</li></ul>
+<h2><span>11</span>أمان المدفوعات بالتفصيل</h2>
+<p>في الدفع بنجوم تليجرام، تتم العملية كلها داخل تيليجرام، ولا تمر بياناتك المالية بخادم البوت. وقبل التفعيل يتحقق البوت أن الباقة والمبلغ متطابقان، ويرفض أي عملية مكررة. وفي فودافون كاش نحتفظ برقم العملية فقط لمنع استخدامه مرتين، وتُحذف صورة الإثبات بعد أن يقرر الأدمن.</p>
+<h2><span>12</span>أسئلة سريعة عن الأمان</h2>
+<details><summary>هل يستطيع الأدمن سماع تسجيلاتي؟</summary><p>لا، يرى الأدمن معلومات عامة عن الحساب وإحصائيات الاستخدام فقط.</p></details>
+<details><summary>هل يمكنني حذف بياناتي؟</summary><p>نعم، راسلنا على البريد وأرفق معرّف حسابك.</p></details>
+<details><summary>هل الموقع نفسه يجمع بياناتي؟</summary><p>الموقع صفحة تعريفية ولا يطلب منك أي بيانات.</p></details>
+</div></div></section>
+<section class="page" id="security-en"><div class="wrap">
+<div class="hd"><p class="mono crumb"><a href="#home">HOME</a> / SECURITY</p><h1>Built to <em>protect</em> your recordings</h1><p class="lead">What happens to your files, and what we do to keep them safe.</p></div>
+<div class="sec">
+<h2><span>01</span>Temporary file handling</h2><p>Audio, video and images are downloaded to our server only while they are being processed. They are deleted as soon as processing finishes, including when an error occurs.</p>
+<h2><span>02</span>External AI processing</h2><p>To transcribe or analyze your content, recordings are sent to an external AI processing service. It receives the content only for the duration of the request. We do not use your recordings to train any model.</p>
+<h2><span>03</span>Payments</h2><p>We never see or store card data. Telegram Stars payments are handled by Telegram. For Vodafone Cash we keep the transaction number for review, and the proof screenshot is removed after the admin decides.</p>
+<h2><span>04</span>Access control</h2><p>Administrators can see general account information (name, username, usage statistics, subscription status) for support. Admin tools are limited to a small number of accounts.</p>
+<h2><span>05</span>Abuse protection</h2><p>Per-user request limits, a fair queue, and the ability to block accounts that violate the usage rules protect the service for everyone.</p>
+<h2><span>06</span>Report an issue</h2><p>Found a vulnerability or a privacy problem? Write to <a href="mailto:kekobeso12@gmail.com">kekobeso12@gmail.com</a>.</p>
+</div></div></section>
+
+<section class="page" id="faq"><div class="wrap ar" dir="rtl" lang="ar">
+<div class="hd"><p class="mono crumb"><a href="#home">الرئيسية</a> / الأسئلة الشائعة</p><h1>الأسئلة <em>الشائعة</em></h1><p class="lead">إجابات واضحة عن الاستخدام والملفات والاشتراكات والخصوصية.</p></div>
+<div class="sec faqg">
+<h2><span>01</span>الاستخدام</h2>
+<details><summary>كيف أبدأ؟</summary><p>افتح @Nifd_bot على تيليجرام واكتب /start، ثم أرسل رسالة صوتية أو ملفًا أو رابطًا. يبدأ التنزيل ثم التحويل ثم يصلك النص.</p></details>
+<details><summary>ما الملفات التي يقبلها البوت؟</summary><p>رسائل صوتية، وملفات صوتية، وفيديو، وروابط يوتيوب أو جوجل درايف العامة. ملفات PDF وWord والملفات المضغوطة غير مدعومة.</p></details>
+<details><summary>ما اللغات المدعومة؟</summary><p>أكثر من 90 لغة بكشف تلقائي، مع اللهجات العربية والخلط بين العربية والإنجليزية.</p></details>
+<details><summary>ما الفرق بين النموذجين؟</summary><p>«الأدق» للّهجات القوية والمصطلحات والصوت الضعيف، و«الأسرع» لنتيجة في وقت أقل للتسجيلات القصيرة الواضحة. تختار من «⚙️ إعدادات التفريغ».</p></details>
+<details><summary>ما الطوابع الزمنية؟</summary><p>علامات مثل [02:15] قبل كل فقرة تدلك على موضعها في التسجيل. مفعّلة افتراضيًا ويمكن إيقافها. وقد يظهر أحيانًا فرق بسيط بالثواني، خصوصًا مع ضوضاء الخلفية.</p></details>
+<details><summary>ماذا لو لم يكن في الملف كلام؟</summary><p>يخبرك البوت أنه لا يوجد صوت واضح بدل أن يكتب نصًا غير حقيقي.</p></details>
+<details><summary>كيف أحصل على المذكرة؟</summary><p>اضغط «📝 مذكرة» تحت التفريغ، واكتب اسم المادة، فيصلك ملف PDF منظم. يمكنك أيضًا الرد على ملف TXT بالأمر /correct.</p></details>
+<details><summary>كيف أستخرج أسئلة؟</summary><p>اضغط «❓ اختبرني»، أو رد على ملف TXT بالأمر /quiz. تصلك أسئلة اختيار من متعدد وأسئلة مقالية، والإجابة تحت كل سؤال، ومن نص تسجيلك فقط.</p></details>
+<details><summary>كيف أترجم النص؟</summary><p>اضغط «🌐 ترجمة» واختر اللغة. وإذا كان النص مكتوبًا أصلًا بتلك اللغة يخبرك البوت بأنه لا يمكن الترجمة إليها.</p></details>
+<details><summary>كيف أحصل على الشرح الصوتي أو بالفيديو؟</summary><p>تحت المذكرة زرّا «🎧 شرح صوتي» و«🎬 شرح بالفيديو». مجانيان، ويُسمح بشرح واحد لكل مذكرة، وإذا كانت المذكرة طويلة جدًا فقد يغطي الشرح أولها فقط.</p></details>
+<details><summary>كيف أغيّر لغة البوت؟</summary><p>من زر «🌐 Language / اللغة» بين العربية والإنجليزية.</p></details>
+
+<h2><span>02</span>الحدود والطابور</h2>
+<details><summary>ما حدود الحجم والمدة؟</summary><p>في المجاني: الصوت حتى 2 ساعات، والفيديو والروابط حتى 4 ساعات، والملف حتى 350 ميجا. وتختلف الحدود في الباقات (حتى 5 ساعات صوت و10 ساعات فيديو و800 ميجا). التفاصيل في صفحة <a href="#pricing">الأسعار</a>.</p></details>
+<details><summary>ملفي أكبر من الحد، ماذا أفعل؟</summary><p>قسّمه إلى أجزاء أصغر وأرسلها واحدًا بعد الآخر، أو استخرج الصوت من الفيديو واضغطه قبل الإرسال.</p></details>
+<details><summary>كيف يعمل الطابور؟</summary><p>يعالج البوت طلبًا واحدًا لكل مستخدم في اللحظة. إذا كان قبلك أحد تراه برقم ترتيبك ويتحدّث تلقائيًا، ويمكنك إلغاء دورك. لمشتركي Pro أولوية، ولمشتركي Flash وPlus دخول دون انتظار.</p></details>
+<details><summary>هل أستطيع إرسال أكثر من ملف معًا؟</summary><p>لا، طلب واحد في كل مرة؛ انتظر انتهاء الحالي ثم أرسل التالي.</p></details>
+<details><summary>متى تعمل الخدمة؟</summary><p>يوميًا من الساعة 11 مساءً حتى 2 ظهرًا بتوقيت القاهرة.</p></details>
+<details><summary>فشل الرابط، ماذا أفعل؟</summary><p>تأكد أنه رابط عام من يوتيوب أو جوجل درايف ويفتح في متصفح عادي دون تسجيل دخول. ولا تُقبل روابط المواقع الأخرى حاليًا. وإذا كان الرابط قائمة تشغيل، يعالج البوت أول فيديو فقط.</p></details>
+
+<h2><span>03</span>الاشتراكات</h2>
+<details><summary>هل الخدمة مجانية؟</summary><p>نعم، لك تفريغة واحدة يوميًا مجانًا، والمذكرة والأسئلة والترجمة والشرح مجانية للجميع.</p></details>
+<details><summary>كيف أشترك وكيف يتفعّل اشتراكي؟</summary><p>من «💎 الباقات». بنجوم تليجرام يتفعّل فورًا، وبفودافون كاش ترسل لقطة التحويل ويفعّله الأدمن بعد المراجعة.</p></details>
+<details><summary>كيف أعرف رصيدي؟</summary><p>زر «💰 رصيدي» يعرض الباقة والرصيد وتاريخ الانتهاء.</p></details>
+<details><summary>هل يتجدد الاشتراك تلقائيًا؟</summary><p>لا، يجب أن تجدّد بنفسك. وإذا جدّدت قبل انتهاء رصيدك يُضاف المتبقي إلى الجديد.</p></details>
+<details><summary>هل يمكن استرداد المبلغ؟</summary><p>تُراجَع طلبات الاسترداد حالةً بحالة عبر الدعم.</p></details>
+
+<h2><span>04</span>الخصوصية والدعم</h2>
+<details><summary>هل تُحفظ تسجيلاتي؟</summary><p>تُحذف التسجيلات من الخادم فور انتهاء المعالجة. وتُحفظ نسخة من النص والمذكرة في قناة تخزين خاصة ليعمل التحميل والمذكرة والترجمة.</p></details>
+<details><summary>هل تُستخدم تسجيلاتي في تدريب نموذج؟</summary><p>لا.</p></details>
+<details><summary>من يرى بياناتي؟</summary><p>يرى الأدمن معلومات عامة عن حسابك وإحصائيات استخدامك لأغراض الدعم. التفاصيل في <a href="#privacy">سياسة الخصوصية</a>.</p></details>
+<details><summary>كيف أتواصل مع الدعم أو أرسل اقتراحًا؟</summary><p>من زر «📞 الدعم» في قائمة /info، أو زر «💡 اضافة اقتراح»، أو عبر <a href="mailto:kekobeso12@gmail.com">kekobeso12@gmail.com</a>.</p></details>
+</div></div></section>
+<section class="page" id="faq-en"><div class="wrap">
+<div class="hd"><p class="mono crumb"><a href="#home">HOME</a> / FAQ</p><h1>Frequently asked <em>questions</em></h1></div>
+<div class="sec">
+<details><summary>What can I send to the bot?</summary><p>Voice messages, audio files, videos, and public YouTube or Google Drive links. Other file types (PDF, Word, archives) are not supported.</p></details>
+<details><summary>What are the size and length limits?</summary><p>Free: audio up to 2 hours, video and links up to 4 hours, files up to 350 MB. Paid plans raise these to 5 hours of audio, 10 hours of video and 800 MB, depending on the plan.</p></details>
+<details><summary>Which languages are supported?</summary><p>90+ languages with automatic detection. Egyptian, Gulf, Levantine and other Arabic dialects are kept as spoken, including mixed Arabic and English.</p></details>
+<details><summary>What is the difference between the two models?</summary><p>The accurate model handles difficult dialects, technical terms and poor audio. The fast model returns results in seconds and suits short, clear recordings. Choose in ⚙️ Transcription settings.</p></details>
+<details><summary>What are timestamps?</summary><p>Marks like [02:15] before each paragraph that show where it was said in the original recording. You can switch them on or off in settings.</p></details>
+<details><summary>How do I make study notes or a quiz?</summary><p>Under your transcript, tap 📝 Notes or ❓ Quiz me. You will receive a PDF. Both are free and do not use your daily transcriptions.</p></details>
+<details><summary>How does the queue work?</summary><p>The bot processes one request per user at a time. If others are ahead, you see your position and can cancel. Pro has priority; Flash and Plus skip the queue.</p></details>
+<details><summary>A link failed. What should I do?</summary><p>Make sure it is a public YouTube or Google Drive link that opens in a normal browser without signing in.</p></details>
+<details><summary>How do I contact support?</summary><p>Use the 📞 Support button in the bot's /info menu, or email <a href="mailto:kekobeso12@gmail.com">kekobeso12@gmail.com</a>.</p></details>
+</div></div></section>
+
+<section class="page" id="blog"><div class="wrap ar" dir="rtl" lang="ar">
+<div class="hd"><p class="mono crumb"><a href="#home">الرئيسية</a> / المدونة</p><h1>نصائح <em>وتحديثات</em></h1><p class="lead">أدلة عملية لتستفيد من تسجيلاتك. وتُنشر الأخبار أيضًا على <a href="https://t.me/ScriptlyUpdates" target="_blank" rel="noopener">@ScriptlyUpdates</a>.</p></div>
+<div class="sec">
+<div class="post"><p class="mono">دليل · 4 دقائق</p><h3>حوّل تسجيل المحاضرة إلى مذكرة مذاكرة</h3><p>سجّل قريبًا من المحاضر، وأرسل الملف إلى البوت، ثم اضغط «📝 مذكرة» واكتب اسم المادة. يصلك PDF بعناوين وتعريفات وجداول مبنية على ما قاله المحاضر. أنهِ بـ«❓ اختبرني» لتختبر نفسك. والأفضل أن تراجع المذكرة وتقارنها بنصك قبل الاعتماد عليها في الامتحان.</p></div>
+<div class="post"><p class="mono">نصائح · 3 دقائق</p><h3>خمس طرق لتفريغ أنظف</h3><p>1. قلّل ضوضاء الخلفية. 2. اجعل الميكروفون قريبًا من المتحدث. 3. اختر النموذج الأدق عند اللهجات القوية والمصطلحات. 4. قسّم الملفات الطويلة جدًا حسب الموضوع. 5. فعّل الطوابع الزمنية إذا كنت تريد العودة إلى لحظات معينة لاحقًا.</p></div>
+<div class="post"><p class="mono">شرح · 2 دقيقة</p><h3>ترجمة النص بضغطة واحدة</h3><p>تحت أي تفريغ اضغط «🌐 ترجمة» واختر اللغة، فتصلك معاينة وملف TXT كامل. ويمكنك عمل مذكرة أو أسئلة من النص المترجم نفسه، وتصلك بلغة الترجمة.</p></div>
+<div class="post"><p class="mono">دليل · 4 دقائق</p><h3>كيف تذاكر من محاضرة مدتها ساعتان</h3><p>أرسل التسجيل كاملًا؛ يقسّمه البوت تلقائيًا. بعد التفريغ اطلب المذكرة وراجع العناوين والتعريفات أولًا، ثم صناديق تنبيه الامتحان، ثم جرّب «اختبرني» وراجع إجاباتك على ما أخطأت فيه. واستعمل الشرح الصوتي حين لا تستطيع القراءة.</p></div>
+<div class="post"><p class="mono">دليل · 3 دقائق</p><h3>اختر الباقة المناسبة لك</h3><p>إن كنت تفرّغ تسجيلًا واحدًا أو أقل يوميًا فالمجاني يكفيك. ولفترة امتحانات مكثفة يناسبك Flash أسبوعًا. وللاستخدام الشهري المنتظم مع أولوية Pro، ولمن يفرّغ كثيرًا بلا حساب Plus. وإن كنت تفضّل رصيدًا تستخدمه متى شئت فحزم الدقائق.</p></div>
+<div class="post"><p class="mono">نصائح · 2 دقيقة</p><h3>الصوت الجيد يصنع مذكرة جيدة</h3><p>جودة المذكرة تتبع جودة التفريغ. تسجيل واضح، وكلام غير متداخل، ومكان هادئ، كلها تقلل الكلمات غير الواضحة وتجعل العناوين والتعريفات أدق.</p></div>
+<div class="post"><p class="mono">دليل · 5 دقائق</p><h3>طريقة مذاكرة فعالة باستخدام التسجيلات</h3><p>التسجيل وحده لا يكفي، فالمهم ما تفعله بعده. ابدأ بتفريغ المحاضرة في نفس اليوم وهي حاضرة في ذهنك. اقرأ التفريغ سريعًا لتتذكر الخط العام، ثم اطلب المذكرة وراجع العناوين الرئيسية قبل التفاصيل. بعد ذلك اقرأ التعريفات المهمة بتمعّن، لأنها أكثر ما يأتي في الامتحانات. وفي النهاية اطلب «اختبرني» وحاول الإجابة دون النظر، ثم قارن بالإجابات. ما أخطأت فيه عد إليه في المذكرة وراجعه. كرر هذه الدورة قبل كل امتحان وستلاحظ الفرق.</p></div>
+<div class="post"><p class="mono">نصائح · 3 دقائق</p><h3>كيف تسجل المحاضرة بشكل صحيح</h3><p>ضع هاتفك أقرب ما يمكن إلى المحاضر، ويفضل أن يكون على مكتب أمامك لا في جيبك. تجنّب أن يكون الهاتف قرب مصدر ضوضاء مثل المروحة أو الباب. شغّل وضع الطيران لتتجنب الإشعارات والمكالمات التي تقطع التسجيل. وتأكد من وجود مساحة كافية في الهاتف. وإذا كانت القاعة كبيرة فحاول الجلوس في الصفوف الأولى. هذه التفاصيل البسيطة تصنع فرقًا كبيرًا في دقة التفريغ.</p></div>
+<div class="post"><p class="mono">شرح · 3 دقائق</p><h3>ما الفرق بين التفريغ والمذكرة؟</h3><p>التفريغ هو نقل كلام المحاضر كما قيل، بكل ما فيه من تكرار واستطراد وتردد. أما المذكرة فهي نفس الكلام بعد أن يُرتَّب في عناوين، وتُستخرج منه التعريفات، ويُنظَّف من الحشو. الأول مفيد حين تريد الرجوع إلى كلمة بعينها، والثاني مفيد حين تريد أن تذاكر. وكلاهما يخرج من نفس التسجيل، فلا تحتاج أن تختار بينهما.</p></div>
+<div class="post"><p class="mono">دليل · 4 دقائق</p><h3>التعامل مع محاضرات اللغات</h3><p>إذا كنت تدرس لغة أخرى كالإنجليزية أو الألمانية، فالبوت يتعامل معها بطريقة خاصة؛ إذ يُنظّم القواعد النحوية مع بيان الاستخدام والاستثناءات، ويعرض المفردات الجديدة مع معانيها، ويضع التصريفات في جداول. وتبقى الكلمات الأجنبية بحروفها الأصلية، فلا تتحول إلى حروف عربية يصعب قراءتها.</p></div>
+<div class="post"><p class="mono">دليل · 4 دقائق</p><h3>مذاكرة المواد الطبية والعلمية</h3><p>في الطب والعلوم والهندسة، تكثر المصطلحات الإنجليزية. يحافظ البوت عليها بحروفها اللاتينية في التفريغ والمذكرة والأسئلة، فتجد conjunctiva وcornea وdacryocystitis كما وردت دون ترجمة. وهذا يوافق ما ستجده في الامتحانات والمراجع. والمعادلات الفيزيائية والرياضية تُكتب بصيغة رياضية واضحة.</p></div>
+<div class="post"><p class="mono">نصائح · 2 دقيقة</p><h3>استفد من الطوابع الزمنية</h3><p>الطوابع الزمنية ليست زينة. إذا كنت تذاكر وتتذكر أن المحاضر شرح نقطة معينة قرب منتصف المحاضرة، فستجد الطابع الأقرب وتعود إلى اللحظة في التسجيل الأصلي إن أردت الاستماع إلى نبرته أو التأكد من معنى غامض. وهي مفعّلة افتراضيًا ويمكنك إيقافها من الإعدادات إن فضّلت نصًا متصلًا.</p></div>
+<div class="post"><p class="mono">دليل · 3 دقائق</p><h3>تفريغ الاجتماعات والمقابلات</h3><p>Scriptly ليس للطلاب فقط. يمكنك تفريغ اجتماعات العمل والمقابلات والبودكاست والمحاضرات العامة. ستحصل على نص قابل للبحث تستطيع نسخه، وترجمته إلى لغة أخرى إن كان الاجتماع بلغة أجنبية. وللمقابلات الصحفية والبحثية يوفر عليك التفريغ ساعات من الكتابة اليدوية.</p></div>
+<div class="post"><p class="mono">شرح · 2 دقيقة</p><h3>كيف يعمل الطابور؟</h3><p>يعالج البوت طلبًا واحدًا لكل مستخدم في اللحظة. إذا كان قبلك آخرون، يظهر لك ترتيبك ويتحدّث تلقائيًا كلما انتهى أحدهم، وتستطيع إلغاء دورك. مشتركو Pro لهم أولوية، ومشتركو Flash وPlus يدخلون مباشرة دون انتظار.</p></div>
+</div></div></section>
+<section class="page" id="blog-en"><div class="wrap">
+<div class="hd"><p class="mono crumb"><a href="#home">HOME</a> / BLOG</p><h1>Tips &amp; <em>updates</em></h1><p class="lead">Guides for getting more out of your recordings. News also goes to <a href="https://t.me/ScriptlyUpdates" target="_blank" rel="noopener">@ScriptlyUpdates</a>.</p></div>
+<div class="sec">
+<div class="post"><p class="mono">GUIDE · 4 MIN READ</p><h3>Turn a lecture recording into study notes</h3><p>Record close to the speaker, send the file to the bot, then tap 📝 Notes and type the subject name. You get a PDF with headings, definitions and tables built from what the lecturer said. Finish with ❓ Quiz me to test yourself.</p></div>
+<div class="post"><p class="mono">TIPS · 3 MIN READ</p><h3>Five ways to get a cleaner transcript</h3><p>1. Reduce background noise. 2. Keep the microphone near the speaker. 3. Use the accurate model for strong dialects. 4. Split very long files by topic. 5. Turn timestamps on when you need to find moments later.</p></div>
+<div class="post"><p class="mono">HOW-TO · 2 MIN READ</p><h3>Translate a transcript in one tap</h3><p>Under any transcript tap 🌐 Translate and pick a language. You receive a preview and a full TXT file. You can even make notes or a quiz from the translated text.</p></div>
+</div></div></section>
+
+<section class="page" id="privacy"><div class="wrap ar" dir="rtl" lang="ar">
+<div class="hd"><p class="mono crumb"><a href="#home">الرئيسية</a> / الخصوصية</p><h1>سياسة <em>الخصوصية</em></h1><p class="lead">كيف يجمع Scriptly البيانات الشخصية ويستخدمها ويحميها ويحذفها.</p><p class="mono">الإصدار 1.0 · ساري من 15 نوفمبر 2026</p></div>
+<div class="sec">
+<h2><span>01</span>مقدمة</h2><p>توضح هذه السياسة كيف يتعامل Scriptly (الخدمة، «نحن»)، وهو بوت تيليجرام لتفريغ الصوت والفيديو، مع البيانات الشخصية. وهي مكتوبة بغرض الشفافية وتصف المعالجة اللازمة لتشغيل الخدمة.</p>
+<h2><span>02</span>المسؤول عن البيانات</h2><p><strong>المشغّل:</strong> [Mohamed Hagag]، ويعمل تحت اسم Scriptly</p><p><strong>التواصل:</strong> <a href="mailto:kekobeso12@gmail.com">kekobeso12@gmail.com</a> · <a href="https://t.me/Nifd_bot">@Nifd_bot</a></p>
+<h2><span>03</span>فئات البيانات</h2>
+<h3>3.1 من تيليجرام</h3><ul><li><strong>معرّف المستخدم</strong> — لتشغيل الخدمة وإدارة الاشتراكات</li><li><strong>الاسم واسم المستخدم</strong> — للعرض والدعم (إن وُجدا)</li><li><strong>تفضيل اللغة</strong> — لعرض البوت بلغتك</li></ul>
+<h3>3.2 منك مباشرة</h3><ul><li><strong>الصوت والفيديو والصور</strong> — التي ترسلها للمعالجة</li><li><strong>الروابط</strong> — روابط يوتيوب أو جوجل درايف</li><li><strong>الرسائل النصية</strong> — الأوامر والتفاعل مع البوت، واسم المادة الذي تكتبه للمذكرة</li></ul>
+<h3>3.3 بيانات تقنية</h3><ul><li><strong>الإعدادات</strong> — النموذج المختار والطوابع الزمنية واللغة</li><li><strong>إحصائيات الاستخدام</strong> — عدد العمليات ومجموع الدقائق وتاريخ أول استخدام</li><li><strong>سجلات الاشتراك والدفع</strong> — الباقة والرصيد وتاريخ الانتهاء ورقم العملية (لا نخزّن بيانات البطاقات إطلاقًا)</li></ul>
+<h3>3.4 المحتوى الناتج</h3><ul><li><strong>التفريغات</strong> — نسخة TXT في قناة تيليجرام خاصة لتعمل أزرار التحميل والمذكرة والأسئلة والترجمة</li><li><strong>المذكرات</strong> — نسخة HTML بالطريقة نفسها لتشغيل الشرح الصوتي والمرئي</li></ul>
+<h2><span>04</span>أغراض المعالجة</h2><ul><li>تقديم التفريغ والمذكرات والأسئلة والترجمة والشرح</li><li>إدارة الاشتراكات والأرصدة والمدفوعات وإرسال تنبيهاتها</li><li>الدعم ومنع إساءة الاستخدام وجودة الخدمة</li><li>إحصاءات مجمّعة لمتابعة الأداء</li></ul>
+<h2><span>05</span>الأطراف المستلمة</h2><p>يُرسل محتواك إلى خدمة معالجة بالذكاء الاصطناعي خارجية لإجراء التفريغ والمهام المرتبطة به، وطوال مدة الطلب فقط. وتُعالَج المدفوعات عبر تيليجرام (النجوم) أو يدويًا بواسطة الأدمن (فودافون كاش). وقد تُرسل نسخة من التفريغ إلى الأدمن لمراقبة الجودة والدعم. ولا نبيع البيانات الشخصية.</p>
+<h2><span>06</span>مدة الاحتفاظ</h2><ul><li><strong>الملفات المرفوعة:</strong> تُحذف من خادمنا عند انتهاء المعالجة</li><li><strong>نسخ التفريغ والمذكرة:</strong> تبقى في التخزين الخاص حتى نحذفها أو تطلب حذفها</li><li><strong>لقطات إثبات الدفع:</strong> تُحذف بعد المراجعة</li><li><strong>سجلات الحساب والاستخدام:</strong> تبقى ما دام حسابك نشطًا</li></ul>
+<h2><span>07</span>حقوقك</h2><p>يمكنك طلب الاطلاع على بياناتك أو تصحيحها أو حذفها، أو حذف نسخ التفريغ المخزنة، بمراسلة <a href="mailto:kekobeso12@gmail.com">kekobeso12@gmail.com</a> مع ذكر معرّف حسابك في تيليجرام. والرسائل والملفات التي أرسلها لك البوت تبقى في محادثتك حتى تحذفها أنت.</p>
+<h2><span>08</span>الأمان</h2><p>راجع صفحة <a href="#security">الأمان</a> لمعرفة الإجراءات التي نتبعها.</p>
+<h2><span>09</span>الأطفال</h2><p>الخدمة غير موجهة للأطفال دون 13 عامًا.</p>
+<h2><span>10</span>التغييرات</h2><p>قد نحدّث هذه السياسة، ويدل رقم الإصدار وتاريخ السريان في أعلاها على آخر تعديل.</p>
+<h2><span>11</span>الأساس القانوني للمعالجة</h2><p>نعالج بياناتك لأنها لازمة لتقديم الخدمة التي طلبتها؛ فلا يمكن تفريغ تسجيل دون معالجته، ولا تفعيل باقة دون تسجيل حالتها. وبعض المعالجة تقوم على مصلحتنا المشروعة في حماية الخدمة من الإساءة وتحسين جودتها، مثل الإحصائيات المجمّعة وتطبيق حدود الاستخدام.</p>
+<h2><span>12</span>تفصيل ما يحدث لمحتواك</h2>
+<h3>أثناء المعالجة</h3><p>يُنزَّل الملف مؤقتًا على الخادم ويُقطَّع إلى أجزاء. يُرسل كل جزء إلى خدمة معالجة بالذكاء الاصطناعي لإنتاج النص، ثم يُحذف الجزء. ولا نحتفظ بنسخة من التسجيل الصوتي بعد انتهاء الطلب.</p>
+<h3>بعد المعالجة</h3><p>يصلك النص في المحادثة، وتُحفظ نسخة TXT منه في قناة تخزين خاصة تديرها الخدمة. نحتاج هذه النسخة لتعمل أزرار التحميل والمذكرة والأسئلة والترجمة دون إعادة إرسال التسجيل. وكذلك تُحفظ نسخة من المذكرة لتشغيل الشرح الصوتي والمرئي.</p>
+<h3>نسخة الأدمن</h3><p>قد يتلقى الأدمن نسخة من ملف التفريغ لأغراض مراقبة جودة الخدمة والدعم الفني. ولا تُستخدم هذه النسخ لأي غرض آخر.</p>
+<h2><span>13</span>الأطراف التي نشارك معها البيانات</h2>
+<ul><li><strong>خدمة معالجة بالذكاء الاصطناعي:</strong> تتلقى محتوى طلبك لمدة المعالجة فقط، لإنتاج التفريغ والمذكرة والأسئلة والترجمة والشرح.</li><li><strong>تيليجرام:</strong> منصة المحادثة نفسها، وتخضع لسياستها الخاصة، وتعالج مدفوعات النجوم.</li><li><strong>الأدمن:</strong> يرى معلومات الحساب والإحصائيات، ويراجع إثباتات الدفع بفودافون كاش.</li></ul>
+<p>لا نبيع بياناتك ولا نؤجرها ولا نشاركها لأغراض إعلانية.</p>
+<h2><span>14</span>أمان البيانات</h2><p>نحصر الوصول إلى أدوات الإدارة في عدد قليل من الحسابات، ونحذف الملفات المؤقتة فور الانتهاء منها، ولا نخزّن بيانات البطاقات إطلاقًا. ومع ذلك فلا يوجد نظام آمن بنسبة مئة بالمئة، فنرجو ألا ترسل محتوى شديد الحساسية.</p>
+<h2><span>15</span>كيف تمارس حقوقك</h2><ul><li><strong>الاطلاع:</strong> اطلب معرفة البيانات المسجلة عنك.</li><li><strong>التصحيح:</strong> اطلب تصحيح أي بيان غير دقيق.</li><li><strong>الحذف:</strong> اطلب حذف بياناتك أو نسخ التفريغ المخزنة.</li><li><strong>الاعتراض:</strong> اطلب التوقف عن معالجة بياناتك، وسيعني ذلك التوقف عن تقديم الخدمة لك.</li></ul>
+<p>راسلنا على <a href="mailto:kekobeso12@gmail.com">kekobeso12@gmail.com</a> مع ذكر معرّف حسابك في تيليجرام، وسنرد في أقرب وقت ممكن.</p>
+<h2><span>16</span>الاحتفاظ بالبيانات بالتفصيل</h2><table><tr><th>نوع البيانات</th><th>مدة الاحتفاظ</th></tr><tr><td>التسجيلات الصوتية والمرئية</td><td>تُحذف فور انتهاء المعالجة</td></tr><tr><td>نسخ التفريغ والمذكرة</td><td>حتى الحذف أو طلبك</td></tr><tr><td>لقطات إثبات الدفع</td><td>تُحذف بعد المراجعة</td></tr><tr><td>معلومات الحساب والاستخدام</td><td>ما دام الحساب نشطًا</td></tr><tr><td>سجلات الاشتراك</td><td>ما دام الحساب نشطًا</td></tr></table>
+<h2><span>17</span>الأسئلة الشائعة عن الخصوصية</h2>
+<details><summary>هل أستطيع استخدام البوت دون إعطاء بيانات؟</summary><p>البوت يستخدم معرّف تيليجرام الخاص بك بالضرورة، لكنه لا يطلب رقم هاتفك ولا بريدك.</p></details>
+<details><summary>هل المحتوى الذي أرسله سري؟</summary><p>يُعالج بخدمة خارجية للذكاء الاصطناعي لمدة الطلب فقط، فلا ترسل ما لا تريد أن يُعالج خارجيًا.</p></details>
+<details><summary>هل تتتبعون نشاطي خارج البوت؟</summary><p>لا، لا نتتبع نشاطك خارج المحادثة مع البوت.</p></details>
+<details><summary>هل أستطيع سحب موافقتي؟</summary><p>نعم، يمكنك التوقف عن استخدام الخدمة وطلب حذف بياناتك في أي وقت.</p></details>
+</div></div></section>
+<section class="page" id="privacy-en"><div class="wrap">
+<div class="hd"><p class="mono crumb"><a href="#home">HOME</a> / PRIVACY</p><h1>Privacy <em>Policy</em></h1><p class="lead">How Scriptly collects, uses, protects, and deletes personal data.</p><p class="mono">VERSION 1.0 · EFFECTIVE NOVEMBER 15, 2026</p></div>
+<div class="sec">
+<h2><span>01</span>Introduction</h2><p>This Privacy Policy explains how Scriptly (the "Service", "we"), a Telegram bot for audio and video transcription, collects, uses, protects and deletes personal data.</p><p>It is provided for transparency and describes processing needed to run the Service.</p>
+<h2><span>02</span>Data Controller</h2><p><strong>Operator:</strong> [Mohamed Hagag], trading as Scriptly</p><p><strong>Contact:</strong> <a href="mailto:kekobeso12@gmail.com">kekobeso12@gmail.com</a> · <a href="https://t.me/Nifd_bot">@Nifd_bot</a></p>
+<h2><span>03</span>Categories of Personal Data</h2>
+<h3>3.1 From Telegram</h3><ul><li><strong>Telegram User ID</strong> — to operate the Service and manage subscriptions</li><li><strong>Name and username</strong> — for display and support (if provided)</li><li><strong>Language preference</strong> — for localization</li></ul>
+<h3>3.2 From you</h3><ul><li><strong>Audio, video and images</strong> — submitted for processing</li><li><strong>Links</strong> — YouTube or Google Drive links you send</li><li><strong>Text messages</strong> — commands and interactions with the bot</li></ul>
+<h3>3.3 Technical data</h3><ul><li><strong>Settings</strong> — chosen model, timestamps, language</li><li><strong>Usage statistics</strong> — number of operations, minutes used, first-use date</li><li><strong>Subscription and payment records</strong> — plan, balance, expiry, transaction number (card details are never stored)</li></ul>
+<h3>3.4 Generated content</h3><ul><li><strong>Transcripts</strong> — a TXT copy is kept in a private Telegram channel so the Download, Notes, Quiz and Translate buttons keep working</li><li><strong>Notes</strong> — an HTML copy is kept the same way to power audio/video explanations</li></ul>
+<h2><span>04</span>Purposes of Processing</h2><ul><li>Providing transcription, notes, quizzes, translations and explanations</li><li>Managing subscriptions, balances and payments</li><li>Support, abuse prevention and service quality</li><li>Aggregate statistics to monitor performance</li></ul>
+<h2><span>05</span>Recipients and Third Parties</h2><p>Your content is sent to an external AI processing service to perform the transcription and related tasks, only for the length of the request. Payments are handled by Telegram (Stars) or manually by an administrator (Vodafone Cash). A copy of a transcript may be forwarded to an administrator for quality control and support. We do not sell personal data.</p>
+<h2><span>06</span>Retention</h2><ul><li><strong>Uploaded files:</strong> deleted from our server when processing ends</li><li><strong>Transcript and notes copies:</strong> kept in private storage until deleted by us or on your request</li><li><strong>Payment proof screenshots:</strong> deleted after review</li><li><strong>Account and usage records:</strong> kept while your account is active</li></ul>
+<h2><span>07</span>Your Rights</h2><p>You may ask to access, correct or delete your data, or to remove stored transcript copies, by writing to <a href="mailto:kekobeso12@gmail.com">kekobeso12@gmail.com</a> with your Telegram ID. Messages and files the bot sent you also stay in your Telegram chat until you delete them.</p>
+<h2><span>08</span>Security</h2><p>See the <a href="#security">Security</a> page for the measures we use.</p>
+<h2><span>09</span>Children</h2><p>The Service is not intended for children under 13.</p>
+<h2><span>10</span>Changes</h2><p>We may update this Policy. The version and effective date at the top show the latest revision.</p>
+</div></div></section>
+
+<section class="page" id="terms"><div class="wrap ar" dir="rtl" lang="ar">
+<div class="hd"><p class="mono crumb"><a href="#home">الرئيسية</a> / الشروط</p><h1>شروط <em>الخدمة</em></h1><p class="mono">الإصدار 1.0 · ساري من 15 نوفمبر 2026</p></div>
+<div class="sec">
+<h2><span>01</span>القبول</h2><p>باستخدامك بوت Scriptly فإنك توافق على هذه الشروط وعلى <a href="#privacy">سياسة الخصوصية</a>.</p>
+<h2><span>02</span>استخدام الخدمة</h2><p>يحق لك تفريغ المحتوى الذي تملك حق معالجته فقط. لا ترفع محتوى مخالفًا للقانون، ولا تسيء استخدام الخدمة، ولا تحاول تجاوز الحدود أو المدفوعات.</p>
+<h2><span>03</span>الدقة</h2><p>التفريغات والمذكرات والأسئلة والترجمات ينتجها الذكاء الاصطناعي وقد تحتوي على أخطاء. تحقق من النتائج المهمة قبل الاعتماد عليها، ولا سيما في الدراسة والامتحانات والمسائل القانونية والطبية.</p>
+<h2><span>04</span>الباقات والمدفوعات</h2><p>الباقات والحزم موضحة في صفحة <a href="#pricing">الأسعار</a>. لا تتجدد الاشتراكات تلقائيًا، وتسري الأرصدة وفق مدد الصلاحية المعروضة. وتُراجَع طلبات الاسترداد حالةً بحالة عبر الدعم.</p>
+<h2><span>05</span>الاستخدام العادل</h2><p>يعالج البوت طلبًا واحدًا لكل مستخدم في اللحظة، ويُطبَّق حد يومي على الحساب المجاني. ولا يجوز الالتفاف على هذه الحدود بحسابات متعددة أو غيرها.</p>
+<h2><span>06</span>التوفر</h2><p>قد تتوقف الخدمة مؤقتًا للصيانة أو لحدود الطاقة. ويُعلن عن ذلك في قناة التحديثات.</p>
+<h2><span>07</span>الإيقاف</h2><p>يجوز لنا تقييد الحسابات المخالفة لهذه الشروط أو حظرها.</p>
+<h2><span>08</span>التواصل</h2><p><a href="mailto:kekobeso12@gmail.com">kekobeso12@gmail.com</a></p>
+<h2><span>09</span>ما يُسمح به وما لا يُسمح به</h2>
+<h3>مسموح</h3><ul><li>تفريغ محاضراتك ودروسك واجتماعاتك ومقابلاتك.</li><li>تفريغ محتوى تملكه أو أُذن لك بمعالجته.</li><li>استخدام النتائج في المذاكرة والعمل والبحث.</li><li>مشاركة النتائج مع زملائك لأغراض تعليمية مشروعة.</li></ul>
+<h3>غير مسموح</h3><ul><li>رفع محتوى مخالف للقانون أو ينتهك حقوق الآخرين.</li><li>استخدام الخدمة لتفريغ محادثات خاصة دون علم أصحابها وموافقتهم.</li><li>محاولة تجاوز حدود الاستخدام بحسابات متعددة.</li><li>استغلال ثغرات الخدمة أو محاولة تعطيلها.</li><li>إعادة بيع الخدمة أو نتائجها دون إذن.</li></ul>
+<h2><span>10</span>المسؤولية عن المحتوى</h2><p>أنت المسؤول عن المحتوى الذي ترسله، وعن التأكد من أن لديك الحق في معالجته. ولا نتحمل مسؤولية أي استخدام لنتائج الخدمة على نحو يخالف القانون أو حقوق الغير.</p>
+<h2><span>11</span>حدود الضمان</h2><p>تُقدَّم الخدمة كما هي، وتعتمد على الذكاء الاصطناعي الذي قد يخطئ في فهم لهجة أو مصطلح أو اسم. ولا نضمن خلو النتائج من الأخطاء، ولا نتحمل مسؤولية قرار اتخذته بناءً عليها، ولا سيما في الدراسة والامتحانات والمسائل القانونية والطبية والمالية.</p>
+<h2><span>12</span>الباقات والاسترداد</h2><p>الباقات والحزم تُفعَّل بعد الدفع، وتسري أرصدتها حسب المدد المعروضة. وتُراجَع طلبات الاسترداد حالةً بحالة عبر الدعم، وغالبًا لا يُقبل الاسترداد بعد استهلاك جزء كبير من الرصيد.</p>
+<h2><span>13</span>تغيير الشروط والخدمة</h2><p>قد نعدّل هذه الشروط أو نغيّر الأسعار أو ساعات التشغيل أو الميزات، وسنعلن ذلك في قناة التحديثات. واستمرارك في الاستخدام بعد التعديل يعني قبولك به.</p>
+<h2><span>14</span>القانون الواجب التطبيق</h2><p>تخضع هذه الشروط لقوانين جمهورية مصر العربية، وأي نزاع يُحل ودّيًا أولًا عبر التواصل مع الدعم.</p>
+<h2><span>15</span>أسئلة عن الشروط</h2>
+<details><summary>هل أستطيع استخدام الخدمة تجاريًا؟</summary><p>نعم، لتفريغ ما تملك حق معالجته، مع الالتزام بالشروط.</p></details>
+<details><summary>هل يمكن حظر حسابي؟</summary><p>نعم، إذا خالفت الشروط أو أسأت استخدام الخدمة.</p></details>
+<details><summary>هل أستطيع التوقف متى شئت؟</summary><p>نعم، لا يوجد التزام، فلا تتجدد الاشتراكات تلقائيًا.</p></details>
+</div></div></section>
+<section class="page" id="terms-en"><div class="wrap">
+<div class="hd"><p class="mono crumb"><a href="#home">HOME</a> / TERMS</p><h1>Terms of <em>Service</em></h1><p class="mono">VERSION 1.0 · EFFECTIVE NOVEMBER 15, 2026</p></div>
+<div class="sec">
+<h2><span>01</span>Acceptance</h2><p>By using the Scriptly bot you agree to these Terms and the <a href="#privacy">Privacy Policy</a>.</p>
+<h2><span>02</span>Use of the Service</h2><p>You may transcribe content you have the right to process. Do not upload unlawful content, abuse the service, or try to bypass limits or payments.</p>
+<h2><span>03</span>Accuracy</h2><p>Transcripts, notes, quizzes and translations are produced by AI and may contain mistakes. Check important results before relying on them.</p>
+<h2><span>04</span>Plans and payments</h2><p>Plans and bundles are described on the <a href="#pricing">Pricing</a> page. Subscriptions do not renew automatically. Balances follow the validity periods shown. Refunds are reviewed case by case through support.</p>
+<h2><span>05</span>Availability</h2><p>The service may be paused for maintenance or capacity.</p>
+<h2><span>06</span>Suspension</h2><p>We may restrict or block accounts that violate these Terms.</p>
+<h2><span>07</span>Contact</h2><p><a href="mailto:kekobeso12@gmail.com">kekobeso12@gmail.com</a></p>
+</div></div></section>
+</main>
+
+<footer><div class="wrap">
+<div><a class="logo" href="#home"><i>🎙️</i><span>Scriptly</span></a><p class="mono">© 2026 Scriptly</p></div>
+<div><a href="#features">الميزات</a><a href="#pricing">الأسعار</a><a href="#security">الأمان</a><a href="#faq">الأسئلة الشائعة</a><a href="#blog">المدونة</a><a href="#privacy">الخصوصية</a><a href="#terms">الشروط</a><br><a href="https://t.me/Nifd_bot">البوت</a><a href="https://t.me/ScriptlyUpdates">القناة</a></div>
+</div></footer>
+
+<script>
+(function(){
+var ids=[].map.call(document.querySelectorAll('.page'),function(p){return p.id});
+function show(){
+ var h=(location.hash||'#home').slice(1);if(ids.indexOf(h)<0)h='home';
+ ids.forEach(function(i){document.getElementById(i).classList.toggle('on',i===h)});
+ [].forEach.call(document.querySelectorAll('#nav a'),function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+h)});
+ document.title=(h==='home'?'Scriptly — من تسجيل المحاضرة إلى مذكرة جاهزة للمذاكرة':(({features:'الميزات',pricing:'الأسعار',security:'الأمان',faq:'الأسئلة الشائعة',blog:'المدونة',privacy:'الخصوصية',terms:'الشروط'})[h]||h)+' — Scriptly');
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);show();
+})();
+</script>
+<script>
+(function(){
+var box=null;if(!box)return;
+var body=box.querySelector('.tgb'),run=0,live=false;
+var fast=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+var T='<time>10:42</time>';
+function sl(ms){return new Promise(function(r){setTimeout(r,fast?0:ms)})}
+function sc(){body.scrollTop=body.scrollHeight}
+function add(h,c){var d=document.createElement('div');d.className='msg '+c;d.innerHTML=h+T;body.appendChild(d);sc();return d}
+function set(d,h){d.innerHTML=h+T;sc()}
+function typ(){var d=document.createElement('div');d.className='msg bot typ';d.innerHTML='<span></span><span></span><span></span>';body.appendChild(d);sc();return d}
+function kb(a){var d=document.createElement('div');d.className='kb';d.innerHTML=a.map(function(x){return '<i>'+x+'</i>'}).join('');body.appendChild(d);sc();return d}
+async function play(){
+ var id=++run;body.innerHTML='';
+ function ok(){return id===run}
+ var w='';for(var i=0;i<28;i++){w+='<u style="height:'+(6+Math.abs(Math.sin(i*1.7))*16|0)+'px"></u>'}
+ add('<span class="wave">'+w+'</span> 47:12<br>محاضرة_التشريح.mp3','user');
+ await sl(900);if(!ok())return;
+ var t=typ();await sl(1000);if(!ok())return;t.remove();
+ var m=add('⬇️ جارٍ تنزيل الملف... 0%','bot');
+ var ps=[30,60,100];
+ for(var k=0;k<ps.length;k++){await sl(450);if(!ok())return;set(m,'⬇️ جارٍ تنزيل الملف... '+ps[k]+'%')}
+ var fr=['(0/2)<br>♻️♻️','(1/2)<br>✅♻️','(2/2)<br>✅✅'];
+ for(var j=0;j<fr.length;j++){set(m,'⏳ يرجى الانتظار، جارٍ تحويل الصوت إلى نص ...<br>'+fr[j]);await sl(1300);if(!ok())return}
+ m.remove();
+ add('✅ التفريغ جاهز:<div class="pre">[00:00] السلام عليكم، النهاردة هنبدأ بالـ upper limb وأول حاجة الـ brachial plexus...<br>[01:52] الـ plexus ده بيتكون من الفروع الأمامية للأعصاب من C5 لحد T1 ...</div>💡 النص الكامل لا يتسع في هذه الرسالة.<br>↓ حمّل الملف كاملًا من زر «📥 تحميل»','bot');
+ var k1=kb(['📥 تحميل','📝 مذكرة','🌐 ترجمة','❓ اختبرني']);
+ await sl(1500);if(!ok())return;
+ k1.children[1].className='tap';await sl(600);if(!ok())return;
+ add('✍️ اكتب اسم المادة أو الدرس ليظهر عنوانًا للمذكرة:','bot');
+ await sl(1200);if(!ok())return;
+ add('التشريح','user');await sl(800);if(!ok())return;
+ var p=add('🔄 جاري التصحيح والتنظيم...','bot');await sl(1800);if(!ok())return;
+ set(p,'🔄 جاري تجهيز نسخة الـ PDF...');await sl(1500);if(!ok())return;
+ p.remove();
+ add('<div class="doc"><b>PDF</b><div><strong>التشريح.pdf</strong><br><small>1.8 MB</small></div></div>📕 المذكرة<br><br>🎧 هل تريد شرحًا بالفيديو أو بالصوت للمذكرة؟ اضغط على الزر 👇','bot');
+ kb(['🎧 شرح صوتي','🎬 شرح بالفيديو']);
+ await sl(7000);
+ if(ok()&&live&&!fast)play();
+}
+new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){if(!live){live=true;play()}}else{live=false;run++}})},{threshold:.35}).observe(box);
+var r=document.getElementById('tgr');if(r)r.addEventListener('click',function(){live=true;play()});
+})();
+</script>
+<script>
+(function(){
+var box=document.querySelector('#tgm');if(!box)return;
+var body=box.querySelector('.tgb'),btn=document.getElementById('vp'),bar=document.getElementById('vb'),tm=document.getElementById('vt'),rp=document.getElementById('tgr');
+var END=27,t=0,playing=false,paused=false,vis=false,prev=Date.now(),map={},T='<time>10:42</time>';
+var reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+var wv='';for(var i=0;i<28;i++)wv+='<u style="height:'+((6+Math.abs(Math.sin(i*1.7))*16)|0)+'px"></u>';
+function pick(a){var r=a[0][1];for(var i=0;i<a.length;i++)if(t>=a[i][0])r=a[i][1];return r}
+var K1=['📥 تحميل','📝 مذكرة','🌐 ترجمة','❓ اختبرني'],K2=['🎧 شرح صوتي','🎬 شرح بالفيديو'];
+function kbh(a,tap){return function(){return a.map(function(x,i){return '<i'+(tap&&i===1&&t>=12?' class="tap"':'')+'>'+x+'</i>'}).join('')}}
+var items=[
+{k:'u1',s:.5,c:'user',h:function(){return '<span class="wave">'+wv+'</span> 47:12<br>محاضرة_التشريح.mp3'}},
+{k:'ty',s:1.5,e:2.5,c:'bot typ',h:function(){return '<span></span><span></span><span></span>'}},
+{k:'pg',s:2.5,e:9,c:'bot',h:function(){return t<5?'⬇️ جارٍ تنزيل الملف... '+pick([[0,0],[3.2,30],[3.9,60],[4.6,100]])+'%':'⏳ يرجى الانتظار، جارٍ تحويل الصوت إلى نص ...<br>'+pick([[0,'(0/2)<br>♻️♻️'],[6.3,'(1/2)<br>✅♻️'],[7.6,'(2/2)<br>✅✅']])}},
+{k:'res',s:9,c:'bot',h:function(){return '✅ التفريغ جاهز:<div class="pre">[00:00] السلام عليكم، النهاردة هنبدأ بالـ upper limb وأول حاجة الـ brachial plexus...<br>[01:52] الـ plexus ده بيتكون من الفروع الأمامية للأعصاب من C5 لحد T1 ...</div>💡 النص الكامل لا يتسع في هذه الرسالة.<br>↓ حمّل الملف كاملًا من زر «📥 تحميل»'}},
+{k:'k1',s:9.4,kb:1,h:kbh(K1,true)},
+{k:'ask',s:12.6,c:'bot',h:function(){return '✍️ اكتب اسم المادة أو الدرس ليظهر عنوانًا للمذكرة:'}},
+{k:'sub',s:14.5,c:'user',h:function(){return 'التشريح'}},
+{k:'pr',s:15.5,e:19,c:'bot',h:function(){return pick([[0,'🔄 جاري التصحيح والتنظيم...'],[17.5,'🔄 جاري تجهيز نسخة الـ PDF...']])}},
+{k:'pdf',s:19.3,c:'bot',h:function(){return '<div class="doc"><b>PDF</b><div><strong>التشريح.pdf</strong><br><small>1.8 MB</small></div></div>📕 المذكرة<br><br>🎧 هل تريد شرحًا بالفيديو أو بالصوت للمذكرة؟ اضغط على الزر 👇'}},
+{k:'k2',s:19.8,kb:1,h:kbh(K2,false)}
+];
+function f(x){x=x|0;return ((x/60)|0)+':'+('0'+(x%60)).slice(-2)}
+function render(){
+ var keys={};
+ items.forEach(function(it){
+  if(t<it.s||(it.e!=null&&t>=it.e))return;
+  keys[it.k]=1;
+  var h=it.h();if(!it.kb&&it.c.indexOf('typ')<0)h+=T;
+  var el=map[it.k];
+  if(!el){el=document.createElement('div');el.className=it.kb?'kb':'msg '+it.c;body.appendChild(el);map[it.k]=el;body.scrollTop=body.scrollHeight}
+  if(el._h!==h){el.innerHTML=h;el._h=h}
+ });
+ for(var k in map)if(!keys[k]){map[k].remove();delete map[k]}
+}
+function draw(){
+ render();bar.value=t;tm.textContent=f(t)+' / '+f(END);
+ btn.textContent=playing?'❚❚':(t>=END?'↻':'▶');
+ btn.setAttribute('aria-label',playing?'إيقاف مؤقت':(t>=END?'إعادة':'تشغيل'));
+}
+setInterval(function(){
+ var n=Date.now(),dt=(n-prev)/1000;prev=n;
+ if(playing){t+=dt;if(t>=END){t=END;playing=false;
+  if(!paused&&vis&&!reduce)setTimeout(function(){if(!playing&&t>=END&&!paused&&vis){t=0;playing=true}},3000)}}
+ draw();
+},100);
+btn.addEventListener('click',function(){
+ if(playing){playing=false;paused=true}else{if(t>=END)t=0;playing=true;paused=false}
+ draw();
+});
+bar.addEventListener('input',function(){t=+bar.value;draw()});
+if(rp)rp.addEventListener('click',function(){t=0;playing=true;paused=false;draw()});
+if(reduce){t=END;draw()}
+new IntersectionObserver(function(es){es.forEach(function(x){
+ vis=x.isIntersecting;
+ if(vis&&!paused&&!reduce&&t<END&&!playing)playing=true;
+ if(!vis)playing=false;
+})},{threshold:.35}).observe(box);
+draw();
+})();
+</script>
+</body>
+</html>
